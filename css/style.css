@@ -157,13 +157,11 @@ body.dealing .deck { opacity: 1; visibility: visible; z-index: 1; transform-orig
 .pick .lift { position: absolute; inset: 0; border-radius: inherit; display: block; transition: transform .28s var(--ease); }
 .pick .back { box-shadow: inset 0 0 0 1px rgba(196, 156, 94, .62), -3px 0 7px rgba(0, 0, 0, .6); }
 .pick .back::after { content: ""; position: absolute; inset: 1px; border-radius: inherit; background: linear-gradient(90deg, rgba(17, 14, 11, .84) 12%, rgba(17, 14, 11, .25) 70%); transition: opacity .28s; } /* only edges show, so the fan reads as cards and not as one pattern */
-.pick:focus-visible .back::after, .pick:active:not(.tucked) .back::after { opacity: 0; }
+.pick:focus-visible .back::after { opacity: 0; } /* a press alone changes nothing: it may be the start of a turn of the wheel */
 .pick:focus-visible { outline: none; }
-.pick:focus-visible .lift, .pick:active:not(.tucked) .lift { transform: translateY(-1.2rem); }
+.pick:focus-visible .lift { transform: translateY(-1.2rem); }
 .pick:focus-visible .back { box-shadow: inset 0 0 0 3px var(--paper); }
 .pick.gone { visibility: hidden; }
-.fan.dragging .pick:active:not(.tucked) .lift { transform: none; }
-.fan.dragging .pick:active:not(.tucked) .back::after { opacity: 1; }
 
 /* A card on its way from the fan. It looks the same as a card that lies in its place. */
 .air {
