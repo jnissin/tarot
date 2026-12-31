@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Past, Present, Future</title>
+<meta name="description" content="A three-card tarot reading to share with friends.">
+<meta name="theme-color" content="#0a0908">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='8' y='3' width='16' height='26' rx='2.5' fill='%2311100d' stroke='%23b8935a' stroke-width='2'/%3E%3Cpath d='M16 10l4 6-4 6-4-6z' fill='%23b8935a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,400;1,500&family=IM+Fell+DW+Pica:ital@1&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-stage="deck">
+<div class="glow" aria-hidden="true"></div>
+
+<header class="bar">
+  <button class="quiet" id="restart" type="button">Start over</button>
+  <button class="quiet" id="settings" type="button" aria-haspopup="dialog">Settings</button>
+</header>
+
+<main class="table">
+  <h1 class="sr">A three-card tarot reading</h1>
+
+  <div class="board">
+    <section class="spread" aria-label="The three cards">
+      <div class="slot"><h2 class="when">Past</h2><div class="place"></div><p class="name" aria-hidden="true"></p></div>
+      <div class="slot"><h2 class="when">Present</h2><div class="place"></div><p class="name" aria-hidden="true"></p></div>
+      <div class="slot"><h2 class="when">Future</h2><div class="place"></div><p class="name" aria-hidden="true"></p></div>
+    </section>
+    <div class="cue">
+      <p id="cue" aria-live="polite"></p>
+      <div class="after" id="after" hidden>
+        <button class="next" id="together" type="button" hidden>Ask the Teller</button>
+        <button class="next" id="next" type="button">Next reader</button>
+      </div>
+    </div>
+  </div>
+
+  <article class="reading" id="reading" tabindex="-1" hidden></article>
+</main>
+
+<section class="felt" aria-label="The deck">
+  <button class="deck" id="deck" type="button" aria-label="Shuffle the deck"></button>
+  <div class="fan" id="fan"><div class="wheel" id="wheel"></div></div>
+</section>
+
+<footer class="colophon">Drawn by Pamela Colman Smith, 1909. Card scans prepared by Luciella Elisabeth Scarlett.</footer>
+
+<dialog class="lens" id="lens" aria-label="Card, enlarged"><button type="button" aria-label="Close"><img alt=""></button></dialog>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <h2 id="sheet-title">Settings</h2>
+  <button class="option" id="sound" type="button" role="switch"><span>Sound</span> <span class="state"></span></button>
+  <button class="option" id="reversals" type="button" role="switch"><span>Reversed cards</span> <span class="state"></span></button>
+  <div class="teller">
+    <label for="key">The Teller</label>
+    <p id="key-help">With a Claude API key, the Teller can read your three cards together. The key is kept in this browser and sent only to Claude.</p>
+    <input id="key" type="text" placeholder="Paste a key" aria-describedby="key-help key-state" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <p class="state" id="key-state" role="status"></p>
+    <button class="quiet" id="forget" type="button">Forget the key</button>
+  </div>
+  <button class="next" id="done" type="button">Done</button>
+</dialog>
+
+<noscript>This page needs JavaScript to shuffle the cards.</noscript>
+
+<script src="js/cards-major.js"></script>
+<script src="js/cards-minor-1.js"></script>
+<script src="js/cards-minor-2.js"></script>
+<script src="js/deck.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/claude.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
