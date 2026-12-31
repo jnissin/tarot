@@ -141,9 +141,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .leaf { position: absolute; inset: 0; border-radius: calc(var(--fw) * .05); overflow: hidden; }
 .leaf .back { box-shadow: inset 0 0 0 1px rgba(196, 156, 94, .55), 0 2px 8px rgba(0, 0, 0, .5); }
 [data-stage="draw"] .deck, [data-stage="read"] .deck { opacity: 0; pointer-events: none; visibility: hidden; }
+body.dealing .deck { opacity: 1; visibility: visible; z-index: 1; transform-origin: 50% 0; }
 
-.fan { position: absolute; inset: -2rem 0 0; overflow: hidden; visibility: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-[data-stage="draw"] .fan { visibility: visible; }
+.fan { position: absolute; inset: -2rem 0 0; overflow-x: clip; visibility: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[data-stage="draw"] .fan, .dealing .fan { visibility: visible; }
+.dealing .fan { pointer-events: none; }
 .fan.turnable { cursor: grab; }
 .fan.dragging { cursor: grabbing; }
 .wheel { position: absolute; left: 50%; will-change: transform; }
@@ -155,13 +157,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .pick .lift { position: absolute; inset: 0; border-radius: inherit; display: block; transition: transform .28s var(--ease); }
 .pick .back { box-shadow: inset 0 0 0 1px rgba(196, 156, 94, .62), -3px 0 7px rgba(0, 0, 0, .6); }
 .pick .back::after { content: ""; position: absolute; inset: 1px; border-radius: inherit; background: linear-gradient(90deg, rgba(17, 14, 11, .84) 12%, rgba(17, 14, 11, .25) 70%); transition: opacity .28s; } /* only edges show, so the fan reads as cards and not as one pattern */
-.pick:focus-visible .back::after, .pick:active .back::after { opacity: 0; }
+.pick:focus-visible .back::after, .pick:active:not(.tucked) .back::after { opacity: 0; }
 .pick:focus-visible { outline: none; }
-.pick:focus-visible .lift, .pick:active .lift { transform: translateY(-1.2rem); }
+.pick:focus-visible .lift, .pick:active:not(.tucked) .lift { transform: translateY(-1.2rem); }
 .pick:focus-visible .back { box-shadow: inset 0 0 0 3px var(--paper); }
 .pick.gone { visibility: hidden; }
-.fan.dragging .pick:active .lift { transform: none; }
-.fan.dragging .pick:active .back::after { opacity: 1; }
+.fan.dragging .pick:active:not(.tucked) .lift { transform: none; }
+.fan.dragging .pick:active:not(.tucked) .back::after { opacity: 1; }
 
 /* A card on its way from the fan. It looks the same as a card that lies in its place. */
 .air {
@@ -183,6 +185,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .reading .line + p { margin-top: 1.1rem; }
 .reading b { font: italic 400 1.12em/1 var(--display); color: var(--gold); margin-right: .15em; }
 .reading .other { color: var(--faded); }
+.ways { list-style: none; margin: .55rem 0 0; padding: 0; }
+.ways li { padding: .3rem 0 .3rem 1rem; border-left: 1px solid var(--hair); line-height: 1.4; text-wrap: pretty; }
+.reading .ways + .other { margin-top: .55rem; }
 .reading .ask { margin-top: 1.5rem; padding-top: 1.2rem; font-size: 1.2em; line-height: 1.4; background: linear-gradient(90deg, var(--hair), transparent) top / 100% 1px no-repeat; }
 .reading .closer { margin-top: 1rem; min-height: 44px; color: var(--faded); text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: .25em; }
 
@@ -196,8 +201,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .colophon {
   position: fixed; inset: auto 0 0; z-index: 3; padding: 0 1rem max(.6rem, env(safe-area-inset-bottom));
   text-align: center; font-size: .85rem; line-height: 1.35; color: var(--faded); text-wrap: balance; pointer-events: none;
+  transition: opacity .6s, visibility 0s;
 }
-body:not([data-stage="deck"]) .colophon { display: none; }
+body:not([data-stage="deck"]) .colophon { opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
 
 /* A word that something has happened, then gone again */
 .note {
@@ -251,8 +257,8 @@ body:not([data-stage="deck"]) .colophon { display: none; }
   .quiet:hover { color: var(--paper); }
   #next:hover, #done:hover { background: var(--gold); color: var(--ink); }
   #together:hover { color: var(--paper); }
-  .fan:not(.dragging) .pick:hover .lift { transform: translateY(-1.2rem); }
-  .fan:not(.dragging) .pick:hover .back::after { opacity: 0; }
+  .fan:not(.dragging) .pick:hover:not(.tucked) .lift { transform: translateY(-1.2rem); }
+  .fan:not(.dragging) .pick:hover:not(.tucked) .back::after { opacity: 0; }
   .deck:hover .leaf:last-child { filter: brightness(1.15); }
   .reading .closer:hover { color: var(--paper); }
 }

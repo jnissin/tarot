@@ -1,7 +1,7 @@
 /* Every sound is synthesized with Web Audio, so there are no audio files to load.
    Phones only allow sound after a tap, so unlock() is called from every gesture until it runs. */
 window.Sound = (() => {
-  let ctx, master, room, noise;
+  let ctx, master, room, noise, hands;
   let on = true;
   const VOLUME = 1.8;
   try { on = localStorage.getItem("tarot-sound") !== "off"; } catch {}
@@ -25,6 +25,9 @@ window.Sound = (() => {
     noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
     const d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+
+    hands = ctx.createGain(); // the shuffle goes through here, so that it can stop short
+    hands.connect(master);
 
     // A soft room, made from decaying noise.
     const len = ctx.sampleRate * 2.6, ir = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -51,7 +54,7 @@ window.Sound = (() => {
   const ready = () => ctx && on && ctx.state === "running";
 
   /* A shaped burst of filtered noise: the basis of every paper sound. */
-  function paper(at, dur, from, to, gain, q = 0.9) {
+  function paper(at, dur, from, to, gain, q = 0.9, out = master) {
     const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
     s.buffer = noise;
     f.type = "bandpass"; f.Q.value = q;
@@ -60,33 +63,53 @@ window.Sound = (() => {
     g.gain.setValueAtTime(0.0001, at);
     g.gain.exponentialRampToValueAtTime(gain, at + dur * 0.25);
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    s.connect(f).connect(g).connect(master);
+    s.connect(f).connect(g).connect(out);
     s.start(at, rand(0, 1.5), dur + 0.05);
   }
 
-  function thud(at, gain = 0.16) {
+  function thud(at, gain = 0.16, out = master) {
     const o = ctx.createOscillator(), g = ctx.createGain();
     o.frequency.setValueAtTime(130, at);
     o.frequency.exponentialRampToValueAtTime(55, at + 0.1);
     g.gain.setValueAtTime(gain, at);
     g.gain.exponentialRampToValueAtTime(0.0001, at + 0.14);
-    o.connect(g).connect(master);
+    o.connect(g).connect(out);
     o.start(at); o.stop(at + 0.16);
   }
 
   function riffle(ms) {
     if (!ready()) return;
     const t = ctx.currentTime, span = ms / 1000;
-    paper(t, span * 0.3, 700, 1500, 0.05);
+    paper(t, span * 0.3, 700, 1500, 0.05, 0.9, hands);
     for (let i = 0; i < 24; i++) {
-      paper(t + span * (0.36 + 0.5 * (i / 24)) + rand(0, 0.006), 0.022, rand(2200, 4200), rand(1400, 2200), rand(0.09, 0.2), 1.4);
+      paper(t + span * (0.36 + 0.5 * (i / 24)) + rand(0, 0.006), 0.022, rand(2200, 4200), rand(1400, 2200), rand(0.09, 0.2), 1.4, hands);
     }
-    thud(t + span * 0.92, 0.09);
+    thud(t + span * 0.92, 0.09, hands);
   }
   function wash(ms) {
     if (!ready()) return;
     const t = ctx.currentTime, span = ms / 1000;
-    for (let i = 0; i < 5; i++) paper(t + span * i / 5.5, span * 0.34, rand(600, 1000), rand(1500, 2600), 0.07);
+    for (let i = 0; i < 5; i++) paper(t + span * i / 5.5, span * 0.34, rand(600, 1000), rand(1500, 2600), 0.07, 0.9, hands);
+  }
+  /* The shuffle breaks off, and the deck is tapped even. */
+  function square() {
+    if (!ready()) return;
+    const t = ctx.currentTime, old = hands;
+    old.gain.setTargetAtTime(0, t, 0.04);
+    setTimeout(() => old.disconnect(), 2000);
+    hands = ctx.createGain();
+    hands.connect(master);
+    paper(t, 0.42, 1900, 700, 0.09);
+    paper(t + 0.78, 0.04, 2600, 1000, 0.13);
+    thud(t + 0.78, 0.13);
+  }
+  /* A card slips back among the others. */
+  function tuck() {
+    if (!ready()) return;
+    const t = ctx.currentTime;
+    paper(t, 0.28, 2200, 800, 0.1);
+    paper(t + 0.27, 0.035, 3200, 1300, 0.2, 1.2);
+    thud(t + 0.28, 0.09);
   }
   function spread(ms) {
     if (!ready()) return;
@@ -186,5 +209,5 @@ window.Sound = (() => {
     if (document.hidden) ctx.suspend(); else if (on) ctx.resume().catch(() => {});
   });
 
-  return { unlock, toggle, test, riffle, wash, spread, slide, gather, flip, bell, get on() { return on; }, get state() { return ctx ? ctx.state : "none"; } };
+  return { unlock, toggle, test, riffle, wash, square, tuck, spread, slide, gather, flip, bell, get on() { return on; }, get state() { return ctx ? ctx.state : "none"; } };
 })();

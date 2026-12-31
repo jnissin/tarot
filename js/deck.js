@@ -40,7 +40,8 @@ window.Deck = (() => {
       about: [[i < 10 ? "The number." : "The rank.", RANKS[i][2]], ["The suit.", element]]
     }));
   }
-  cards.forEach((c, id) => { c.id = id; });
+  const ways = ["major", ...SUITS.map(s => s[0].toLowerCase())].flatMap(suit => window.WAYS[suit]);
+  cards.forEach((c, id) => { c.id = id; [c.ways, c.rways] = ways[id]; });
 
   /* Uniform integer in [0, n). Values from the uneven tail of the 32-bit range
      are thrown away, so no result is even slightly more likely than another. */

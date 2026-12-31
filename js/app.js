@@ -46,26 +46,27 @@
   }
 
   /* Change the layout, then let everything glide from where it was. */
-  function glide(change, ms = 800) {
+  function glide(change, ms = 800, how = {}, late = 0) { // late: how much of the time passes before new things appear
     const els = $$(".when, .place, .name, .cue");
     const before = els.map(e => e.getBoundingClientRect());
     change();
     els.forEach((el, i) => {
       const a = before[i], b = el.getBoundingClientRect();
       if (!b.width) return;
-      if (!a.width) { move(el, [{ opacity: 0 }, { opacity: 1 }], { duration: ms }); return; }
+      if (!a.width) { move(el, [{ opacity: 0 }, { opacity: 1 }], { duration: ms * (1 - late), delay: ms * late, fill: "backwards" }); return; }
       const k = el.matches(".cue") ? 1 : a.width / b.width;
       const dx = el.matches(".cue") ? a.left + a.width / 2 - b.left - b.width / 2 : a.left - b.left;
       move(el, [
         { transformOrigin: "0 0", transform: `translate(${dx}px, ${a.top - b.top}px) scale(${k})` },
         { transformOrigin: "0 0", transform: "none" }
-      ], { duration: ms });
+      ], { duration: ms, ...how });
     });
   }
 
   /* ---------- words ---------- */
   function say(text) {
     if (cue.textContent === text) return;
+    cue.getAnimations().forEach(a => a.cancel());
     cue.textContent = text;
     move(cue, [{ opacity: 0 }, { opacity: 1 }], { duration: 600 });
   }
@@ -135,39 +136,59 @@
 
   /* A tap starts the shuffle and the next tap ends it; holding and letting go works too.
      Left alone, it ends by itself. */
-  const LONGEST = 12000;
+  const LONGEST = 12000, SHORTEST = 900; // a double tap still gets a proper shuffle
   const line = document.createElement("span"); // drains toward the middle as the time runs out
   line.className = "time";
   deckEl.prepend(line);
-  let running = false, shuffling = false, pressedAt = 0;
+  let finish = null, startedAt = 0, pressedAt = 0; // finish: ends the shuffle that is going on
   async function shuffle() {
-    running = shuffling = true;
+    let over = false;
+    const ended = new Promise(r => { finish = () => { over = true; r(); }; });
+    const last = setTimeout(finish, LONGEST);
+    startedAt = performance.now();
     say("Shuffling. Tap to stop.");
-    const started = performance.now();
     const drain = line.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: LONGEST, fill: "forwards" });
     line.classList.add("on");
     let pace = 1, turn = 0;
     do {
-      await (turn % 3 === 2 ? wash(1500 / pace) : riffle(820 / pace));
+      await Promise.race([ended, turn % 3 === 2 ? wash(1500 / pace) : riffle(820 / pace)]);
       turn++;
       pace = Math.min(1.5, pace + 0.07);
-    } while (shuffling && !document.hidden && performance.now() - started < LONGEST);
-    running = shuffling = false;
+    } while (!over && !document.hidden);
+    clearTimeout(last);
+    finish = null;
+    busy = true; // until the cards lie ready, a tap too many does nothing
     drain.pause(); // it fades out where it stopped
     line.classList.remove("on");
     order = Deck.shuffled();
     began = Date.now();
     drawn = []; open = null;
-    spreadFan();
+    await square();
+    await spreadFan();
+    busy = false;
+  }
+  const enough = () => setTimeout(finish, Math.max(0, SHORTEST - (performance.now() - startedAt)));
+  /* From wherever they are, the cards come together, and the deck is tapped even on the table. */
+  async function square() {
+    Sound.square();
+    move(cue, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" });
+    const from = leaves.map(el => getComputedStyle(el).transform);
+    leaves.forEach((el, i) => {
+      el.getAnimations().forEach(a => a.cancel());
+      move(el, [{ transform: from[i] }, { transform: rest(i) }], { duration: 440, delay: i * 8, fill: "backwards", easing: "cubic-bezier(.35,.1,.2,1)" });
+    });
+    await sleep(540);
+    move(deckEl, [{ transform: "none" }, { transform: "translateY(-7px)", offset: 0.45 }, { transform: "none" }], { duration: 280, easing: "ease-in-out" });
+    await sleep(340);
   }
   function press() {
     if (stage() !== "deck" || busy) return;
-    if (running) { shuffling = false; return; }
+    if (finish) { enough(); return; }
     pressedAt = performance.now();
     shuffle();
   }
   function release() {
-    if (pressedAt && performance.now() - pressedAt > 450) shuffling = false;
+    if (finish && pressedAt && performance.now() - pressedAt > 450) enough();
     pressedAt = 0;
   }
   deckEl.addEventListener("pointerdown", e => { if (!e.button) press(); });
@@ -225,30 +246,50 @@
   /* The fan starts from where the deck lies, a little higher up. */
   const atDeck = () => `translateY(${deckEl.offsetTop - fan.offsetTop - 56}px)`;
 
+  /* The deck itself sinks into the middle of the fan while the cards slide out from under it on both sides. */
+  const inMiddle = () => `translateY(${fan.offsetTop + 56 - deckEl.offsetTop}px) scale(${picks[0].offsetWidth / deckEl.offsetWidth})`;
+  const painted = () => new Promise(r => { requestAnimationFrame(() => requestAnimationFrame(r)); setTimeout(r, 200); }); // no frames come while the page is hidden
   async function spreadFan() {
-    glide(() => { body.dataset.stage = "draw"; });
+    const OPEN = 1250, together = { duration: OPEN, easing: "cubic-bezier(.5,.05,.2,1)" };
+    fan.style.transform = atDeck();
     buildFan();
+    picks.forEach((el, i) => { el.style.transform = seat(i, 0); });
+    body.classList.add("dealing"); // all 78 lie under the deck, and only then does anything move
+    await painted();
+    glide(() => { body.dataset.stage = "draw"; }, OPEN, together, 0.35);
     prompt();
+    $(".cue").getAnimations().forEach(a => a.cancel()); // the new line does not travel, it appears in its place
+    cue.getAnimations().forEach(a => a.cancel());
+    move(cue, [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: OPEN * 0.45, fill: "backwards" });
+    move($("#restart"), [{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
     save();
+    fan.style.transform = "";
+    picks.forEach((el, i) => { el.style.transform = seat(i); });
     Sound.spread(900);
-    move(fan, [{ transform: atDeck() }, { transform: "none" }], { duration: 1100, easing: "cubic-bezier(.3,.7,.2,1)" });
-    picks.forEach((el, i) => move(el, [{ transform: seat(i, 0) }, { transform: seat(i) }], { duration: 1100, easing: "cubic-bezier(.3,.7,.2,1)" }));
-    if (rot.max) wheel.animate([{ transform: "rotate(.12rad)" }, { transform: "rotate(0rad)" }], { duration: calm.matches ? 1 : 1500, easing: "cubic-bezier(.2,.7,.2,1)" });
-    await sleep(700);
+    const sink = [
+      move(deckEl, [{ transform: "none" }, { transform: inMiddle() }], { ...together, fill: "forwards" }),
+      move(deckEl, [{ opacity: 1 }, { opacity: 0 }], { duration: OPEN * 0.4, delay: OPEN * 0.5, fill: "forwards", easing: "ease-in-out" })
+    ];
+    move(fan, [{ transform: atDeck() }, { transform: "none" }], together);
+    picks.forEach((el, i) => move(el, [{ transform: seat(i, 0) }, { transform: seat(i) }], together));
+    if (rot.max) move(wheel, [{ transform: "rotate(0rad)" }, { transform: "rotate(.07rad)", offset: 0.5 }, { transform: "rotate(0rad)" }], { duration: OPEN, easing: "linear" }); // a hint that it turns
+    await new Promise(r => setTimeout(r, calm.matches ? 700 : OPEN)); // also without motion, so that a second tap is not a choice
+    body.classList.remove("dealing");
+    sink.forEach(a => a.cancel());
   }
 
   /* Swiping sideways turns the wheel. Swiping a card up, or a press that hardly moves, chooses it. */
-  let grip = null, coast = 0, dragged = false;
+  let grip = null, coast = 0, dragged = false, touched = false;
   fan.addEventListener("pointerdown", e => {
-    if (e.button || grip?.held) return;
+    if (e.button || grip?.held || grip?.back) return;
     cancelAnimationFrame(coast);
-    returning.forEach(settle);
-    dragged = false;
+    dragged = false; touched = true;
     const edge = Math.max(-rot.max, Math.min(rot.max, rot.now));
-    grip = { id: e.pointerId, x: e.clientX, y: e.clientY, top: e.clientY, from: edge + (rot.now - edge) / 0.3, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }], pick: e.target.closest(".pick"), held: null };
+    grip = { id: e.pointerId, x: e.clientX, y: e.clientY, top: e.clientY, from: edge + (rot.now - edge) / 0.3, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }], pick: e.target.closest(".pick"), held: null, back: null };
   });
   fan.addEventListener("pointermove", e => {
     if (!grip || e.pointerId !== grip.id) return;
+    if (grip.back) return pullAgain(e);
     let dx = e.clientX - grip.x, dy = e.clientY - grip.y;
     grip.trail.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
     if (!dragged) {
@@ -262,8 +303,31 @@
       fan.setPointerCapture(e.pointerId);
       if (up) hold(grip.pick); else fan.classList.add("dragging");
     }
-    if (grip.held) carry(dx, dy, speed(e.timeStamp).x); else turnTo(grip.from + dx / rot.R, 0.3);
+    if (!grip.held) return turnTo(grip.from + dx / rot.R, 0.3);
+    carry(dx, dy, speed(e.timeStamp).x);
+    const { held } = grip, high = grip.top - e.clientY;
+    held.peak = Math.max(held.peak, high);
+    if (high < held.line && held.peak > held.line + 24) snapBack(e);
   });
+  /* Brought back down to the line, the card is taken by the deck while the finger is still on it.
+     From there only a new pull upward takes it out again. */
+  function snapBack(e) {
+    const card = grip.held, v = speed(e.timeStamp);
+    card.free = true;
+    grip.held = null;
+    grip.back = card.pick;
+    grip.low = e.clientY;
+    fan.classList.add("dragging"); // the pressed card stays level with the others
+    putBack(card, v);
+  }
+  function pullAgain(e) {
+    grip.low = Math.max(grip.low, e.clientY);
+    if (grip.low - e.clientY < 16) return;
+    const pick = grip.back;
+    Object.assign(grip, { back: null, x: e.clientX, y: e.clientY, top: grip.low, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] });
+    fan.classList.remove("dragging");
+    hold(pick);
+  }
   /* How fast the finger has moved during the last moment, in pixels per millisecond. */
   function speed(now) {
     const trail = grip.trail = grip.trail.filter(p => now - p.t < 80), a = trail[0], b = trail.at(-1);
@@ -272,16 +336,17 @@
   }
   const letGo = e => {
     if (!grip || e.pointerId !== grip.id) return;
-    const v = speed(e.timeStamp), { held, top } = grip;
+    const v = speed(e.timeStamp), { held, back, top } = grip;
     grip = null;
     if (held) {
       const high = top - e.clientY;
       held.free = true;
-      if (e.type === "pointerup" && high > 24 && (v.y < -0.35 || (high > 70 && v.y < 0.2))) draw(held.pick, held, v);
-      else putBack(held);
+      if (e.type === "pointerup" && high > 24 && (v.y < -0.35 || (high > held.line && v.y < 0.2))) draw(held.pick, held, v);
+      else putBack(held, v);
       return;
     }
     fan.classList.remove("dragging");
+    if (back) return;
     if (dragged || Math.abs(rot.now) > rot.max) roll(dragged ? v.x / rot.R : 0);
   };
   /* The wheel rolls on and slows down. Past the last card it is drawn back. */
@@ -311,14 +376,19 @@
   const seen = (el, turn, size) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, turn, size }; };
   const inFan = (pick, el) => seen(el, angle(+pick.dataset.at) + rot.now, pick.offsetWidth / places[0].offsetWidth);
 
+  const returning = new Map(); // cards on their way back into the fan, and the light copy of each
   function raise(pick) {
-    const el = document.createElement("span"), now = inFan(pick, pick.querySelector(".lift"));
+    const el = document.createElement("span"), lift = pick.querySelector(".lift"), now = inFan(pick, lift);
+    lift.getAnimations({ subtree: true }).forEach(a => a.cancel()); // it may have been on its way back
+    returning.get(pick)?.remove();
+    returning.delete(pick);
+    pick.classList.remove("tucked");
     el.className = "air";
     el.innerHTML = '<span class="back"></span>';
     el.style.transform = pose(now);
     body.append(el);
     pick.classList.add("gone");
-    return { el, pick, now, from: { ...now }, sway: 0 };
+    return { el, pick, now, from: { ...now }, sway: 0, peak: 0, line: Math.max(56, pick.offsetHeight * 0.45) };
   }
   /* In the hand it stays under the finger, straightens as it rises, and leans a little into the movement. */
   function hold(pick) {
@@ -343,9 +413,9 @@
   }
   /* A spring that keeps the speed of the hand and comes to rest without overshooting.
      The path is worked out beforehand, so that nothing else on the page can make it stutter. */
-  async function fly(card, to, v, least) {
+  async function fly(card, to, v) {
     const STEP = 1000 / 60, from = card.now, dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy) || 1;
-    const toward = (v.x * dx + v.y * dy) / far / far, w = Math.min(0.022, Math.max(least, toward)), k = Math.min(1, w / Math.max(toward, 1e-6));
+    const toward = (v.x * dx + v.y * dy) / far / far, w = Math.min(0.022, Math.max(0.013, toward)), k = Math.min(1, w / Math.max(toward, 1e-6));
     const speeds = { x: v.x * k, y: v.y * k, turn: 0, size: 0 }, frames = [];
     for (let t = 0; t < 1100; t += STEP) {
       const p = {};
@@ -359,18 +429,41 @@
     move(card.el, frames, { duration, easing: "linear" }).startTime = document.timeline.currentTime; // at once, not a frame or two later
     await sleep(duration);
   }
-  const returning = new Set();
-  async function putBack(card) {
-    returning.add(card);
-    await fly(card, inFan(card.pick, card.pick), { x: 0, y: 0 }, 0.018);
-    settle(card);
-  }
-  async function settle(card) { // at the end, or at once if the fan is touched before that
-    if (!returning.delete(card)) return;
-    card.pick.classList.remove("gone");
-    move(card.el, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }); // it settles in among the others
-    await sleep(200);
-    card.el.remove();
+  /* Put back, it snaps into its own gap: a little too deep, then level, and dim like the rest. Two copies make the way together.
+     The one in the air starts at once and melts into the one in the fan, which slides in between its neighbors. */
+  async function putBack({ el, pick, now }, v = { x: 0, y: 0 }) {
+    const home = inFan(pick, pick), lift = pick.querySelector(".lift"), cos = Math.cos(home.turn), sin = Math.sin(home.turn);
+    const from = [now.x - home.x, now.y - home.y], far = Math.hypot(...from), hand = Math.min(1, 1.2 / (Math.hypot(v.x, v.y) || 1)), start = [v.x * hand, v.y * hand];
+    const deep = -Math.log(Math.min(0.12, 9 / (far || 1))), damp = deep / Math.hypot(Math.PI, deep), W = 0.0105, w = W * Math.sqrt(1 - damp * damp);
+    const STEP = 1000 / 60, above = [], among = [];
+    const add = (x, y, k) => {
+      const turn = (now.turn - home.turn) * k, size = 1 + (now.size / home.size - 1) * k;
+      above.push({ transform: pose({ x: home.x + x, y: home.y + y, turn: home.turn + turn, size: home.size * size }) });
+      among.push({ transform: `translate(${x * cos + y * sin}px, ${y * cos - x * sin}px) rotate(${turn}rad) scale(${size})` });
+    };
+    for (let t = 0; t < 800; t += STEP) {
+      const fade = Math.exp(-damp * W * t);
+      add(...from.map((a, i) => fade * (a * Math.cos(w * t) + (start[i] + damp * W * a) / w * Math.sin(w * t))), Math.exp(-0.016 * t) * (1 + 0.016 * t));
+      if (t > 300 && fade * far < 0.4) break;
+    }
+    add(0, 0, 0);
+    const duration = (among.length - 1) * STEP, t0 = document.timeline.currentTime;
+    returning.set(pick, el);
+    Sound.tuck();
+    move(el, above, { duration, easing: "linear" }).startTime = t0;
+    move(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 170, delay: 130, fill: "both", easing: "ease-in-out" });
+    requestAnimationFrame(() => requestAnimationFrame(() => { // two frames later, so that preparing it does not hold up the other
+      if (returning.get(pick) !== el) return;
+      pick.classList.add("tucked");
+      pick.classList.remove("gone");
+      move(lift, among, { duration, easing: "linear" }).startTime = t0;
+      move(lift.firstChild, [{ opacity: 0 }, { opacity: 1 }], { pseudoElement: "::after", duration: 300, delay: 200, fill: "backwards", easing: "ease-in" });
+    }));
+    await sleep(duration + 60);
+    if (returning.get(pick) !== el) return; // taken out again
+    returning.delete(pick);
+    el.remove();
+    pick.classList.remove("tucked", "gone");
   }
   fan.addEventListener("wheel", e => {
     if (!rot.max) return;
@@ -380,7 +473,9 @@
   fan.addEventListener("contextmenu", e => e.preventDefault());
   fan.addEventListener("click", e => {
     const el = e.target.closest(".pick");
-    if (el && !(dragged && e.detail)) draw(el);
+    if (e.detail && (dragged || !touched)) return; // a swipe, or a press that began before the cards lay ready
+    touched = false;
+    if (el) draw(el);
   });
   fan.addEventListener("keydown", e => {
     const dir = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -427,7 +522,7 @@
     const byKey = document.activeElement === pick && pick.matches(":focus-visible");
     const card = held ?? raise(pick), { now } = card, to = seen(places[i], 0, 1);
     drawn.push({ id: order[at].id, rev: reversals && order[at].rev, at, shown: false });
-    const landing = held && fly(card, to, v, 0.013);
+    const landing = held && fly(card, to, v);
     save();
     Sound.slide();
     prompt();
@@ -491,6 +586,12 @@
   /* ---------- the reading ---------- */
   const esc = s => s.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m])).replace(/'/g, "’");
   const capital = s => s[0].toUpperCase() + s.slice(1);
+  /* Where to look for the card in one's own life, by its place on the table */
+  const LOOK = [
+    "something behind you that still has a hold on you. Perhaps:",
+    "something you are in the middle of. Perhaps:",
+    "something on its way, or something you could still steer around. Perhaps:"
+  ];
   function page(i) {
     const d = drawn[i], c = Deck.cards[d.id];
     const upright = ["Upright", c.e, c.u, c.up], reversed = ["Reversed", c.er, c.r, capital(c.rev.replace(/^Reversed, /, ""))];
@@ -505,6 +606,9 @@
       <p><b>In love.</b> ${esc(c.love)}</p>
       <p><b>In work.</b> ${esc(c.work)}</p>
       ${c.about.map(([name, text]) => `<p><b>${name}</b> ${esc(text)}</p>`).join("\n      ")}
+      <p><b>As your ${POSITIONS[i]},</b> this could be ${LOOK[i]}</p>
+      <ul class="ways">${(d.rev ? c.rways : c.ways).map(w => `<li>${esc(capital(w))}.</li>`).join("")}</ul>
+      <p class="other">If none of these is yours, what came to mind first?</p>
       <p class="other"><b>${otherName}, it would be:</b> ${esc(otherWords)}. ${esc(otherMeaning)}</p>
       <p class="ask">${esc(c.ask)}</p>
       <button class="closer" type="button">Look closer at the card</button>`;
@@ -694,9 +798,13 @@
         { duration: 800, delay: i * 60, fill: "forwards", easing: "ease-in-out" });
     });
     names.forEach(n => move(n, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }));
-    if (fromFan) {
-      picks.forEach((el, i) => move(el, [{ transform: seat(i) }, { transform: seat(i, -rot.now) }], { duration: 700, fill: "forwards" }));
-      move(fan, [{ transform: "none" }, { transform: atDeck() }], { duration: 700, fill: "forwards" });
+    if (fromFan) { // the way it came
+      const back = { duration: 800, fill: "forwards", easing: "cubic-bezier(.5,.05,.2,1)" };
+      body.classList.add("dealing");
+      move(deckEl, [{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: "ease-in-out" });
+      move(deckEl, [{ transform: inMiddle() }, { transform: "none" }], back);
+      picks.forEach((el, i) => move(el, [{ transform: seat(i) }, { transform: seat(i, -rot.now) }], back));
+      move(fan, [{ transform: "none" }, { transform: atDeck() }], back);
     }
     await sleep(900);
     glide(() => {
@@ -711,6 +819,8 @@
       delete body.dataset.open;
       body.style.removeProperty("--glow");
       body.dataset.stage = "deck";
+      body.classList.remove("dealing");
+      deckEl.getAnimations().forEach(a => a.cancel());
       prompt();
     });
     save();
