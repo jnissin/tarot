@@ -628,15 +628,14 @@
     if (ready && shareBtn.hidden) move(shareBtn, [{ opacity: 0 }, { opacity: 1 }], { duration: 700 });
     shareBtn.hidden = !ready;
   }
-  /* The whole reading as plain text. The Teller's story stands in for the longer meanings of the cards. */
+  /* The whole reading as plain text: each card with its meaning and its question, then the Teller's story if there is one. */
   function written() {
     const date = new Date(began), part = opts => date.toLocaleString("en-GB", opts);
     const story = told?.done && told.text.trim().split(/\s*\n\s*/).map(p => p.split(/ +/).map(quoted).join(" ")).join("\n\n");
     const cards = drawn.map((d, i) => {
       const c = Deck.cards[d.id];
-      const lines = [`${POSITIONS[i]}: ${nameOf(d)}`, d.rev ? c.er : c.e];
-      if (!story) lines.push(d.rev ? capital(c.rev.replace(/^Reversed, /, "")) : c.up);
-      return lines.join("\n").replace(/'/g, "’");
+      const [essence, meaning] = d.rev ? [c.er, capital(c.rev.replace(/^Reversed, /, ""))] : [c.e, c.up];
+      return [`${POSITIONS[i]}: ${nameOf(d)}`, essence, meaning, c.ask].join("\n").replace(/'/g, "’");
     });
     return [
       `Past, Present, Future\nA tarot reading, ${part({ day: "numeric", month: "long", year: "numeric" })}, ${part({ hour: "2-digit", minute: "2-digit" })}`,
