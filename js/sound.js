@@ -1,5 +1,5 @@
 /* Every sound is synthesized with Web Audio, so there are no audio files to load.
-   Phones only allow sound after a tap, so unlock() is called from the first gesture. */
+   Phones only allow sound after a tap, so unlock() is called from every gesture until it runs. */
 window.Sound = (() => {
   let ctx, master, room, noise;
   let on = true;
@@ -7,6 +7,12 @@ window.Sound = (() => {
   try { on = localStorage.getItem("tarot-sound") !== "off"; } catch {}
 
   const rand = (a, b) => a + Math.random() * (b - a);
+
+  /* An iPhone on silent mutes Web Audio unless the page says that it plays sound on purpose.
+     That also pauses other music, so it is given back when the sound is turned off. */
+  function claim() {
+    try { if (navigator.audioSession) navigator.audioSession.type = on ? "playback" : "auto"; } catch {}
+  }
 
   function build() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -37,8 +43,9 @@ window.Sound = (() => {
   }
 
   function unlock() {
-    if (!ctx && !build()) return;
-    if (on && ctx.state !== "running" && !document.hidden) ctx.resume().catch(() => {});
+    if (!on) return;
+    if (!ctx) { claim(); if (!build()) return; }
+    if (ctx.state !== "running" && !document.hidden) ctx.resume().catch(() => {});
   }
 
   const ready = () => ctx && on && ctx.state === "running";
@@ -158,9 +165,20 @@ window.Sound = (() => {
   function toggle() {
     on = !on;
     try { localStorage.setItem("tarot-sound", on ? "on" : "off"); } catch {}
-    if (on) unlock();
     if (ctx) master.gain.setTargetAtTime(on ? VOLUME : 0, ctx.currentTime, 0.08);
+    if (on) { claim(); unlock(); }
+    else setTimeout(() => { if (!on) { ctx?.suspend(); claim(); } }, 500); // once it has faded out
     return on;
+  }
+
+  /* Rings a bell from Settings. No browser tells a page about the silent switch or the volume,
+     so this can only say whether the sound is playing, and what else to look at. */
+  async function test() {
+    unlock();
+    for (let i = 0; i < 20 && !ready(); i++) await new Promise(r => setTimeout(r, 50));
+    if (!ready()) return "The browser held it back. Tap again.";
+    bell(1, false);
+    return matchMedia("(pointer: coarse)").matches ? "Can’t hear it? Turn off silent mode and turn up the volume." : "Can’t hear it? Turn up the volume.";
   }
 
   document.addEventListener("visibilitychange", () => {
@@ -168,5 +186,5 @@ window.Sound = (() => {
     if (document.hidden) ctx.suspend(); else if (on) ctx.resume().catch(() => {});
   });
 
-  return { unlock, toggle, riffle, wash, spread, slide, gather, flip, bell, get on() { return on; }, get state() { return ctx ? ctx.state : "none"; } };
+  return { unlock, toggle, test, riffle, wash, spread, slide, gather, flip, bell, get on() { return on; }, get state() { return ctx ? ctx.state : "none"; } };
 })();

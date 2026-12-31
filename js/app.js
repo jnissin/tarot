@@ -214,12 +214,16 @@
     (middle.classList.contains("gone") ? picks.find(p => !p.classList.contains("gone")) : middle).tabIndex = 0;
   }
 
+  /* The fan starts from where the deck lies, a little higher up. */
+  const atDeck = () => `translateY(${deckEl.offsetTop - fan.offsetTop - 56}px)`;
+
   async function spreadFan() {
     glide(() => { body.dataset.stage = "draw"; });
     buildFan();
     prompt();
     save();
     Sound.spread(900);
+    move(fan, [{ transform: atDeck() }, { transform: "none" }], { duration: 1100, easing: "cubic-bezier(.3,.7,.2,1)" });
     picks.forEach((el, i) => move(el, [{ transform: seat(i, 0) }, { transform: seat(i) }], { duration: 1100, easing: "cubic-bezier(.3,.7,.2,1)" }));
     if (rot.max) wheel.animate([{ transform: "rotate(.12rad)" }, { transform: "rotate(0rad)" }], { duration: calm.matches ? 1 : 1500, easing: "cubic-bezier(.2,.7,.2,1)" });
     await sleep(700);
@@ -503,6 +507,7 @@
   async function reset() {
     if (busy || stage() === "deck") return;
     busy = true;
+    const fromFan = stage() === "draw", middle = deckEl.offsetParent.offsetTop + deckEl.offsetTop + deckEl.offsetHeight / 2;
     cancelAnimationFrame(coast);
     voice?.abort();
     hush();
@@ -513,11 +518,14 @@
       const el = places[i].firstChild, r = el.getBoundingClientRect();
       el.classList.remove("shown");
       move(el, [{ transform: "none", opacity: 1 }, { transform: "none", opacity: 1, offset: 0.35 },
-        { transform: `translate(${innerWidth / 2 - r.left - r.width / 2}px, ${innerHeight * 0.75 - r.top - r.height / 2}px) rotate(${(i - 1) * 8}deg) scale(.6)`, opacity: 0 }],
+        { transform: `translate(${innerWidth / 2 - r.left - r.width / 2}px, ${middle - r.top - r.height / 2}px) rotate(${(i - 1) * 8}deg) scale(.6)`, opacity: 0 }],
         { duration: 800, delay: i * 60, fill: "forwards", easing: "ease-in-out" });
     });
     names.forEach(n => move(n, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: "forwards" }));
-    if (stage() === "draw") picks.forEach((el, i) => move(el, [{ transform: seat(i) }, { transform: seat(i, -rot.now) }], { duration: 700, fill: "forwards" }));
+    if (fromFan) {
+      picks.forEach((el, i) => move(el, [{ transform: seat(i) }, { transform: seat(i, -rot.now) }], { duration: 700, fill: "forwards" }));
+      move(fan, [{ transform: "none" }, { transform: atDeck() }], { duration: 700, fill: "forwards" });
+    }
     await sleep(900);
     glide(() => {
       order = []; drawn = []; open = null; told = null; said = 0;
@@ -527,13 +535,14 @@
       reading.innerHTML = "";
       reading.getAnimations().forEach(a => a.cancel());
       wheel.innerHTML = ""; picks = [];
+      fan.getAnimations().forEach(a => a.cancel());
       delete body.dataset.open;
       body.style.removeProperty("--glow");
       body.dataset.stage = "deck";
       prompt();
     });
     save();
-    move(deckEl, [{ opacity: 0, transform: "translateY(30px)" }, { opacity: 1, transform: "none" }], { duration: 700 });
+    if (!fromFan) move(deckEl, [{ opacity: 0, transform: "translateY(30px)" }, { opacity: 1, transform: "none" }], { duration: 700 });
     deckEl.focus({ preventScroll: true });
     busy = false;
   }
@@ -541,26 +550,28 @@
   next.addEventListener("click", reset);
 
   /* ---------- settings ---------- */
-  const sheet = $("#sheet"), soundBtn = $("#sound"), revBtn = $("#reversals"), keyBox = $("#key"), keyState = $("#key-state"), forget = $("#forget"), modelBox = $("#model");
+  const sheet = $("#sheet"), soundBtn = $("#sound"), revBtn = $("#reversals"), keyBox = $("#key"), keyState = $("#key-state"), forget = $("#forget"), modelBox = $("#model"), heard = $("#heard");
   modelBox.append(...Claude.MODELS.map(m => new Option(`${m.name}, ${m.note}`, m.id)));
   const showSettings = () => {
     for (const [btn, on] of [[soundBtn, Sound.on], [revBtn, reversals]]) {
       btn.setAttribute("aria-checked", on);
       btn.querySelector(".state").textContent = on ? "on" : "off";
     }
+    $("#try").hidden = !Sound.on;
     forget.hidden = $("#model-row").hidden = !Claude.ready;
     modelBox.value = Claude.model;
   };
   $("#settings").addEventListener("click", () => {
     keyBox.value = Claude.key;
-    keyState.textContent = "";
+    keyState.textContent = heard.textContent = "";
     showSettings();
     sheet.showModal();
   });
   $("#done").addEventListener("click", () => sheet.close());
   sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); }); // a tap outside
   sheet.addEventListener("close", prompt);
-  soundBtn.addEventListener("click", () => { Sound.toggle(); showSettings(); });
+  soundBtn.addEventListener("click", () => { Sound.toggle(); heard.textContent = ""; showSettings(); });
+  $("#test").addEventListener("click", async () => { heard.textContent = ""; heard.textContent = await Sound.test(); });
   revBtn.addEventListener("click", () => {
     reversals = !reversals;
     try { localStorage.setItem("tarot-reversals", reversals ? "on" : "off"); } catch {}

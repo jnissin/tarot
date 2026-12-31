@@ -53,6 +53,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .quiet { color: var(--faded); min-height: 44px; padding-inline: .25rem; transition: color .25s; }
 .quiet:active { color: var(--paper); }
+.icon { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; }
+.icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
 [data-stage="deck"] #restart { display: none; }
 #settings { margin-left: auto; }
 
@@ -127,7 +129,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .felt { position: fixed; inset: auto 0 0; height: 45svh; z-index: 2; transition: opacity .6s, transform .8s var(--ease); }
 [data-stage="read"] .felt { opacity: 0; transform: translateY(40%); visibility: hidden; transition: opacity .6s, transform .8s var(--ease), visibility 0s .8s; }
 .deck {
-  position: absolute; left: 50%; top: 4svh;
+  --middle: 62svh; /* of the screen; the felt begins at 55svh */
+  position: absolute; left: 50%; top: calc(var(--middle) - 55svh - var(--fw) * .56 * var(--ratio));
   width: calc(var(--fw) * 1.12); aspect-ratio: 1 / var(--ratio); margin-left: calc(var(--fw) * -.56);
   border-radius: 6px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
@@ -203,6 +206,9 @@ body:not([data-stage="deck"]) .colophon { display: none; }
 .option { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; font: italic 400 1.35rem/1.3 var(--display); border-bottom: 1px solid var(--hair); }
 .option .state { font: italic 400 1.1rem/1.3 var(--text); color: var(--faded); }
 .option[aria-checked="true"] .state { color: var(--gold); }
+.try { border-bottom: 1px solid var(--hair); }
+.try span { display: block; color: var(--gold); font-size: 1rem; line-height: 1.35; text-wrap: balance; }
+.try span:not(:empty) { padding-bottom: .7rem; }
 .teller { padding-top: .9rem; }
 .teller p { color: var(--faded); font-size: 1rem; line-height: 1.4; margin-top: .2rem; }
 .teller input {
@@ -220,7 +226,7 @@ body:not([data-stage="deck"]) .colophon { display: none; }
   background: linear-gradient(45deg, transparent 50%, var(--gold) 50%) right 5px center / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, var(--gold) 50%) right 0 center / 5px 5px no-repeat;
 }
 .option option { color: var(--paper); background: #14110e; }
-.teller .quiet { text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: .25em; padding: 0; }
+.sheet .quiet { text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: .25em; padding: 0; }
 .sheet .next { display: block; margin: .6rem auto 0; }
 
 @media (hover: hover) {
