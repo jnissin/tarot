@@ -57,6 +57,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
 [data-stage="deck"] #restart { display: none; }
 #settings { margin-left: auto; }
+#share { margin-left: auto; }
+#share:not([hidden]) + #settings { margin-left: .4rem; }
 
 /* The three words open the page, then become the labels above the cards. */
 .table { padding-inline: 1rem; }
@@ -158,10 +160,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .pick:focus-visible .lift, .pick:active .lift { transform: translateY(-1.2rem); }
 .pick:focus-visible .back { box-shadow: inset 0 0 0 3px var(--paper); }
 .pick.gone { visibility: hidden; }
-.fan.lifting { overflow: visible; overflow: clip visible; } /* a held card may rise above the fan */
-.pick.held { z-index: 5; }
-.pick.held .lift { transition: none; }
-.pick.held .back::after { opacity: 0; }
+.fan.dragging .pick:active .lift { transform: none; }
+.fan.dragging .pick:active .back::after { opacity: 1; }
+
+/* A card on its way from the fan. It looks the same as a card that lies in its place. */
+.air {
+  position: fixed; left: 0; top: 0; z-index: 4; width: var(--cw); aspect-ratio: 1 / var(--ratio); border-radius: calc(var(--cw) * .045);
+  box-shadow: 0 10px 16px rgba(0, 0, 0, .65); pointer-events: none; will-change: transform;
+}
 
 /* The page being read */
 .reading { max-width: 34rem; margin: .5rem auto 0; padding-bottom: max(3rem, env(safe-area-inset-bottom)); outline: none; }
@@ -192,6 +198,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   text-align: center; font-size: .85rem; line-height: 1.35; color: var(--faded); text-wrap: balance; pointer-events: none;
 }
 body:not([data-stage="deck"]) .colophon { display: none; }
+
+/* A word that something has happened, then gone again */
+.note {
+  position: fixed; left: 50%; bottom: max(1.4rem, env(safe-area-inset-bottom)); z-index: 6; translate: -50% 0; width: max-content; max-width: calc(100vw - 2rem);
+  padding: .5rem 1.2rem .6rem; border: 1px solid var(--hair); border-radius: 4px; background: #14110e; text-align: center; text-wrap: balance;
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s, visibility 0s .5s;
+}
+.note.on { opacity: 1; visibility: visible; transition: opacity .3s; }
 
 .lens { margin: auto; padding: 0; border: 0; background: none; max-width: none; max-height: none; }
 .lens::backdrop { background: rgba(5, 4, 3, .9); }
