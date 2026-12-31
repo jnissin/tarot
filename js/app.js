@@ -26,9 +26,13 @@
   function save() {
     try {
       if (stage() === "deck") sessionStorage.removeItem(KEY);
-      else sessionStorage.setItem(KEY, JSON.stringify({ order, drawn, open, told: told?.done ? told : null }));
+      else sessionStorage.setItem(KEY, JSON.stringify({ order, drawn, open, told: kept() }));
     } catch {}
   }
+  /* What the Teller has said so far. If the page is lost before the end, the beginning is still there. */
+  const kept = () => !told?.text ? null : told.done ? told : { ...told, text: told.text.trimEnd(), error: told.error || "The story was cut short." };
+  addEventListener("pagehide", save);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) save(); }); // a phone may drop the page after this
   function restore() {
     try {
       const s = JSON.parse(sessionStorage.getItem(KEY));
@@ -75,14 +79,14 @@
     after.hidden = !finished;
     cue.hidden = finished;
     together.hidden = !Claude.ready && !told;
-    if (finished && Claude.ready) {
+    if (finished) {
       together.setAttribute("aria-pressed", open === "all");
-      Claude.load().catch(() => {}); // so that the button answers at once
+      if (Claude.ready && !told) Claude.load().catch(() => {}); // so that the button answers at once
     }
     if (stage() === "deck") say("Tap the deck to shuffle, and tap again when it feels right.");
     else if (stage() === "draw") {
       const p = POSITIONS[Math.min(at, 2)];
-      say(rot.max > 0 ? `Swipe through the cards and choose one for the ${p}.` : `Choose a card for the ${p}.`);
+      say(rot.max > 0 ? `Choose a card for the ${p} and swipe it up.` : `Choose a card for the ${p}.`);
     } else if (!finished) say(`Turn over the ${POSITIONS[waiting]}.`);
   }
 
@@ -229,28 +233,68 @@
     await sleep(700);
   }
 
-  /* Swiping turns the wheel; a press that hardly moves is a choice. */
+  /* Swiping sideways turns the wheel. Swiping a card up, or a press that hardly moves, chooses it. */
   let grip = null, coast = 0, dragged = false;
   fan.addEventListener("pointerdown", e => {
     if (e.button) return;
     cancelAnimationFrame(coast);
     dragged = false;
-    grip = { id: e.pointerId, x: e.clientX, from: rot.now, last: e.clientX, t: e.timeStamp, v: 0 };
+    grip = { id: e.pointerId, x: e.clientX, y: e.clientY, from: rot.now, last: e.clientX, lastY: e.clientY, t: e.timeStamp, v: 0, up: 0,
+      pick: e.target.closest(".pick"), held: null };
   });
   fan.addEventListener("pointermove", e => {
-    if (!grip || e.pointerId !== grip.id || !rot.max) return;
-    const dx = e.clientX - grip.x;
-    if (!dragged && Math.abs(dx) > 8) { dragged = true; fan.classList.add("dragging"); fan.setPointerCapture(e.pointerId); }
-    if (!dragged) return;
+    if (!grip || e.pointerId !== grip.id) return;
+    const dx = e.clientX - grip.x, dy = e.clientY - grip.y;
+    if (!dragged) {
+      if (Math.hypot(dx, dy) <= 8) return;
+      const up = grip.pick && -dy > Math.abs(dx) * 0.8;
+      if (!up && (!rot.max || Math.abs(dx) <= 8)) return;
+      dragged = true;
+      fan.setPointerCapture(e.pointerId);
+      if (up) hold(grip.pick); else fan.classList.add("dragging");
+    }
     const dt = Math.max(1, e.timeStamp - grip.t);
     grip.v = 0.7 * grip.v + 0.3 * ((e.clientX - grip.last) / dt);
-    grip.last = e.clientX; grip.t = e.timeStamp;
-    turnTo(grip.from + dx / rot.R);
+    grip.up = 0.6 * grip.up + 0.4 * ((grip.lastY - e.clientY) / dt);
+    grip.last = e.clientX; grip.lastY = e.clientY; grip.t = e.timeStamp;
+    if (grip.held) carry(dx, dy); else turnTo(grip.from + dx / rot.R);
   });
+
+  /* A held card follows the finger and straightens as it rises. */
+  function hold(pick) {
+    const lift = pick.querySelector(".lift");
+    grip.held = { pick, lift, tilt: angle(+pick.dataset.at) + rot.now, lean: 0, rise: new DOMMatrix(getComputedStyle(lift).transform).f };
+    pick.classList.add("held");
+    fan.classList.add("lifting");
+  }
+  function carry(dx, dy) {
+    const { lift, tilt, rise } = grip.held, y = dy > 0 ? dy * 0.2 : dy; // it resists being pushed down
+    const straight = Math.min(1, Math.max(0, -y / 160)), sin = Math.sin(tilt), cos = Math.cos(tilt);
+    grip.held.lean = tilt * (1 - straight);
+    lift.style.transform = `translate(${dx * cos + y * sin}px, ${rise + y * cos - dx * sin}px) rotate(${-tilt * straight}rad)`;
+  }
+  async function drop({ pick, lift, lean }, chosen) {
+    while (chosen && busy && stage() === "draw") await sleep(30); // the card before it is still landing
+    if (chosen) draw(pick, lean);
+    pick.classList.remove("held");
+    lift.style.transform = ""; // if it was not chosen, it slides back
+    if (!pick.classList.contains("gone")) {
+      pick.style.zIndex = 4;
+      await sleep(280);
+      pick.style.zIndex = "";
+    }
+    if (!wheel.querySelector(".held")) fan.classList.remove("lifting");
+  }
   const letGo = e => {
     if (!grip || e.pointerId !== grip.id) return;
-    let v = e.timeStamp - grip.t > 80 ? 0 : grip.v, t = performance.now();
+    const still = e.timeStamp - grip.t > 80, { held, up } = grip, high = grip.y - e.clientY;
+    let v = still ? 0 : grip.v, t = performance.now();
     grip = null;
+    if (held) {
+      const flick = still ? 0 : up;
+      drop(held, e.type === "pointerup" && high > 24 && (flick > 0.35 || (high > 70 && flick > -0.2)));
+      return;
+    }
     fan.classList.remove("dragging");
     if (!dragged || calm.matches) return;
     (function roll(now) {
@@ -309,12 +353,12 @@
     names[i].innerHTML = d.shown ? `${esc(Deck.cards[d.id].t)}${d.rev ? " <span>reversed</span>" : ""}` : ""; // the button already says it to screen readers
   }
 
-  async function draw(pick) {
+  async function draw(pick, lean) {
     if (stage() !== "draw" || busy || drawn.length > 2 || pick.classList.contains("gone")) return;
     busy = true;
     const at = +pick.dataset.at, i = drawn.length;
     const byKey = document.activeElement === pick && pick.matches(":focus-visible");
-    const a = pick.querySelector(".lift").getBoundingClientRect(), tilt = angle(at) + rot.now, w = pick.offsetWidth;
+    const a = pick.querySelector(".lift").getBoundingClientRect(), swiped = lean !== undefined, tilt = lean ?? angle(at) + rot.now, w = pick.offsetWidth;
     drawn.push({ id: order[at].id, rev: reversals && order[at].rev, at, shown: false });
     save();
     const el = lay(i), b = el.getBoundingClientRect();
@@ -322,13 +366,15 @@
     Sound.slide();
     places[i].style.zIndex = 9;
     const dx = a.left + a.width / 2 - b.left - b.width / 2, dy = a.top + a.height / 2 - b.top - b.height / 2;
-    move(el, [
-      { transform: `translate(${dx}px, ${dy}px) rotate(${tilt}rad) scale(${w / b.width})` },
+    const from = { transform: `translate(${dx}px, ${dy}px) rotate(${tilt}rad) scale(${w / b.width})` }, ms = swiped ? 560 : 780;
+    if (swiped) move(el, [from, { transform: "none" }], { duration: ms, easing: "cubic-bezier(.2,.75,.25,1)" }); // it already has speed
+    else move(el, [
+      from,
       { transform: `translate(${dx * 0.45}px, ${dy * 0.35 - 20}px) rotate(${tilt * 0.3 - 0.05}rad) scale(1.08)`, offset: 0.55 },
       { transform: "none" }
-    ], { duration: 780, easing: "cubic-bezier(.35,.1,.25,1)" });
+    ], { duration: ms, easing: "cubic-bezier(.35,.1,.25,1)" });
     prompt();
-    await sleep(780);
+    await sleep(ms);
     places[i].style.zIndex = "";
     if (drawn.length === 3) {
       await sleep(250);
@@ -438,7 +484,8 @@
       <p class="aside" role="status"></p>`;
     named = new Set();
     const upTo = said;
-    for (said = 0; said < upTo;) utter(false);
+    said = 0;
+    while (said < upTo && utter(false));
     aside();
   }
   function aside() {
@@ -499,7 +546,7 @@
   }
   together.addEventListener("click", () => {
     if (busy || open === "all") return;
-    if (!told || told.error) ask();
+    if (!told || (told.error && !told.text)) ask(); // once begun, a story is told anew only through "Ask again"
     read("all");
   });
 

@@ -158,6 +158,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .pick:focus-visible .lift, .pick:active .lift { transform: translateY(-1.2rem); }
 .pick:focus-visible .back { box-shadow: inset 0 0 0 3px var(--paper); }
 .pick.gone { visibility: hidden; }
+.fan.lifting { overflow: visible; overflow: clip visible; } /* a held card may rise above the fan */
+.pick.held { z-index: 5; }
+.pick.held .lift { transition: none; }
+.pick.held .back::after { opacity: 0; }
 
 /* The page being read */
 .reading { max-width: 34rem; margin: .5rem auto 0; padding-bottom: max(3rem, env(safe-area-inset-bottom)); outline: none; }
