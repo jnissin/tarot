@@ -1,7 +1,12 @@
 /* The Teller: Claude's reading of the three cards together.
    PROMPT says who the Teller is and how to read; notes() says what is on the table. */
 window.Claude = (() => {
-  const MODEL = "claude-opus-5-6";
+  /* The models offered in Settings. The first is used until another is chosen. */
+  const MODELS = [
+    { id: "claude-opus-5-6", name: "Opus 5.6", note: "the usual" },
+    { id: "claude-sonnet-5-6", name: "Sonnet 5.6", note: "cheaper" },
+    { id: "claude-haiku-5-5", name: "Haiku 5.5", note: "cheapest", noFallback: true }
+  ];
   const EFFORT = "medium"; // low is quicker, high thinks longer
 
   /* The key is typed into Settings and lives only in this browser, never in the site's files. */
@@ -11,6 +16,15 @@ window.Claude = (() => {
   function setKey(value) {
     key = value.trim();
     try { if (key) localStorage.setItem(KEY, key); else localStorage.removeItem(KEY); } catch {}
+  }
+
+  const CHOICE = "tarot-teller-model";
+  let model = MODELS[0];
+  const byId = id => MODELS.find(m => m.id === id) || MODELS[0];
+  try { model = byId(localStorage.getItem(CHOICE)); } catch {}
+  function setModel(id) {
+    model = byId(id);
+    try { localStorage.setItem(CHOICE, model.id); } catch {}
   }
 
   const PROMPT = `You are the Teller. You read tarot for a group of friends who are spending an evening with a deck of cards.
@@ -146,6 +160,7 @@ Read the three together.`;
   function explain(Anthropic, e) {
     if (Anthropic) {
       if (e instanceof Anthropic.AuthenticationError) return "The key was not accepted. Check it in Settings.";
+      if (e instanceof Anthropic.NotFoundError || e instanceof Anthropic.PermissionDeniedError) return "This key cannot use the chosen model.";
       if (e instanceof Anthropic.RateLimitError) return "The Teller has been asked too often just now. Allow a minute.";
       if (e instanceof Anthropic.APIConnectionError) return "The Teller could not be reached. Is there a connection?";
       if (e instanceof Anthropic.InternalServerError) return "The Teller is busy at another table. Try again shortly.";
@@ -154,12 +169,12 @@ Read the three together.`;
     return e.message;
   }
 
-  /* Asks Claude about the model, which costs nothing, to see whether the key works. Resolves to "" or what is wrong. */
+  /* Asks Claude about the chosen model, which costs nothing, to see whether the key works with it. Resolves to "" or what is wrong. */
   async function check() {
     let Anthropic;
     try {
       Anthropic = await load();
-      await new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 0 }).models.retrieve(MODEL);
+      await new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 0 }).models.retrieve(model.id);
       return "";
     } catch (e) {
       return Anthropic && e instanceof Anthropic.AuthenticationError ? "This key was not accepted." : explain(Anthropic, e);
@@ -175,14 +190,14 @@ Read the three together.`;
       if (signal.aborted) return false;
       const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
       const stream = client.beta.messages.stream({
-        model: MODEL,
+        model: model.id,
         max_tokens: 16000, // includes thinking; the length of the reading is set in PROMPT
         output_config: { effort: EFFORT },
         system: PROMPT,
         messages: [{ role: "user", content: notes(spread, reversals) }],
         // If a safety filter wrongly stops a reading, another Claude model picks it up.
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default"
+        // Haiku has no such stand-in.
+        ...(model.noFallback ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" })
       }, { signal });
       stream.on("text", onText);
       const message = await stream.finalMessage();
@@ -197,5 +212,5 @@ Read the three together.`;
     }
   }
 
-  return { get ready() { return !!key; }, get key() { return key; }, setKey, check, load, read, notes, PROMPT };
+  return { get ready() { return !!key; }, get key() { return key; }, setKey, MODELS, get model() { return model.id; }, setModel, check, load, read, notes, PROMPT };
 })();

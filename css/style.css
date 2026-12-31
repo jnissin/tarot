@@ -212,6 +212,14 @@ body:not([data-stage="deck"]) .colophon { display: none; }
 }
 .teller input::placeholder { color: var(--faded); font-style: italic; }
 .teller .state { min-height: 1.4em; margin-top: .4rem; color: var(--gold); }
+.teller .option { border-top: 1px solid var(--hair); margin-block: .6rem .3rem; }
+.option[hidden] { display: none; }
+.option select {
+  appearance: none; min-height: 48px; padding: 0 1.1rem 0 .5rem; border: 0; cursor: pointer; text-align: right; text-align-last: right;
+  font: italic 400 1.1rem/1.3 var(--text); color: var(--gold);
+  background: linear-gradient(45deg, transparent 50%, var(--gold) 50%) right 5px center / 5px 5px no-repeat, linear-gradient(-45deg, transparent 50%, var(--gold) 50%) right 0 center / 5px 5px no-repeat;
+}
+.option option { color: var(--paper); background: #14110e; }
 .teller .quiet { text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: .25em; padding: 0; }
 .sheet .next { display: block; margin: .6rem auto 0; }
 

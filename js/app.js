@@ -541,13 +541,15 @@
   next.addEventListener("click", reset);
 
   /* ---------- settings ---------- */
-  const sheet = $("#sheet"), soundBtn = $("#sound"), revBtn = $("#reversals"), keyBox = $("#key"), keyState = $("#key-state"), forget = $("#forget");
+  const sheet = $("#sheet"), soundBtn = $("#sound"), revBtn = $("#reversals"), keyBox = $("#key"), keyState = $("#key-state"), forget = $("#forget"), modelBox = $("#model");
+  modelBox.append(...Claude.MODELS.map(m => new Option(`${m.name}, ${m.note}`, m.id)));
   const showSettings = () => {
     for (const [btn, on] of [[soundBtn, Sound.on], [revBtn, reversals]]) {
       btn.setAttribute("aria-checked", on);
       btn.querySelector(".state").textContent = on ? "on" : "off";
     }
-    forget.hidden = !Claude.ready;
+    forget.hidden = $("#model-row").hidden = !Claude.ready;
+    modelBox.value = Claude.model;
   };
   $("#settings").addEventListener("click", () => {
     keyBox.value = Claude.key;
@@ -565,16 +567,16 @@
     showSettings();
   });
   let checking;
-  keyBox.addEventListener("input", () => {
-    Claude.setKey(keyBox.value);
-    showSettings();
+  function checkKey() {
     clearTimeout(checking);
     keyState.textContent = Claude.ready ? "Checking the key…" : "";
     if (Claude.ready) checking = setTimeout(async () => {
-      const asked = Claude.key, wrong = await Claude.check();
-      if (asked === Claude.key) keyState.textContent = wrong || "The Teller is ready.";
+      const asked = Claude.key + Claude.model, wrong = await Claude.check();
+      if (asked === Claude.key + Claude.model) keyState.textContent = wrong || "The Teller is ready.";
     }, 500);
-  });
+  }
+  keyBox.addEventListener("input", () => { Claude.setKey(keyBox.value); showSettings(); checkKey(); });
+  modelBox.addEventListener("change", () => { Claude.setModel(modelBox.value); checkKey(); });
   keyBox.addEventListener("keydown", e => { if (e.key === "Enter") sheet.close(); });
   forget.addEventListener("click", () => {
     clearTimeout(checking);
