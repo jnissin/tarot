@@ -458,6 +458,12 @@
     busy = false;
   }
 
+  /* The cards are turned in order. One tapped too early gives a little and stays closed, and the one before it lifts instead. */
+  function notYet(i, first) {
+    move(places[i].firstChild, [{ transform: "none" }, { transform: "scale(.97)", offset: 0.4 }, { transform: "none" }], { duration: 320, easing: "ease-out" });
+    move(places[first].firstChild, [{ transform: "none" }, { transform: "translateY(-3px) scale(1.025)", offset: 0.4 }, { transform: "none" }], { duration: 850, delay: 120, easing: "ease-in-out", composite: "add" }); // on top of its breathing
+    say(`The ${POSITIONS[first]} comes first.`);
+  }
   async function turnOver(i) {
     if (stage() !== "read" || busy) return;
     const d = drawn[i], el = places[i].firstChild;
@@ -465,6 +471,8 @@
       if (open === i) look(); else read(i);
       return;
     }
+    const first = drawn.findIndex(d => !d.shown);
+    if (i !== first) return notYet(i, first);
     busy = true;
     await Promise.race([el.querySelector("img").decode().catch(() => {}), sleep(1500)]);
     d.shown = true;
