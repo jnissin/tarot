@@ -242,15 +242,18 @@ body:not([data-stage="deck"]) .colophon { opacity: 0; visibility: hidden; transi
 .lens img { display: block; width: min(88vw, 92svh / 1.7567, 520px); border-radius: 18px; }
 .lens[open] img { animation: arrive .4s ease both; }
 
-/* Settings */
+/* Settings, and the parts of a card */
 .sheet {
-  margin: auto; width: min(27rem, 100vw - 2rem); max-height: calc(100svh - 2rem); overflow: auto; padding: 1.5rem 1.6rem 1.6rem;
+  margin: auto; width: min(27rem, 100vw - 2rem); max-height: calc(100svh - 2rem); overflow: auto; overscroll-behavior: contain; padding: 0 1.6rem 1.6rem;
   color: var(--paper); background: #14110e; border: 1px solid var(--hair); border-radius: 8px;
 }
 .sheet::backdrop { background: rgba(5, 4, 3, .78); }
 .sheet[open] { animation: arrive .35s ease both; }
-.sheet h2, .sheet label { font: italic 400 1.35rem/1.3 var(--display); }
-.sheet h2 { font-size: 2rem; margin-bottom: .6rem; }
+/* The title and the way out stay in place while the rest scrolls under them */
+.cap-row { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-right: -.7rem; padding-block: .9rem .6rem; background: linear-gradient(#14110e calc(100% - .6rem), transparent); }
+.sheet h2 { font: italic 400 clamp(1.3rem, 11vw - .75rem, 2rem)/1.3 var(--display); outline: none; }
+.cap-row .icon { flex: none; }
+.sheet label { font: italic 400 1.35rem/1.3 var(--display); }
 .option { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; font: italic 400 1.35rem/1.3 var(--display); border-bottom: 1px solid var(--hair); }
 .option .state { font: italic 400 1.1rem/1.3 var(--text); color: var(--faded); }
 .option[aria-checked="true"] .state { color: var(--gold); }
@@ -276,18 +279,13 @@ body:not([data-stage="deck"]) .colophon { opacity: 0; visibility: hidden; transi
 .option option { color: var(--paper); background: #14110e; }
 .sheet b { font: italic 400 1.15em/1 var(--display); color: var(--gold); }
 .sheet .faint { color: var(--faded); }
-#explained { width: min(41rem, 100vw - 2.6rem); padding-top: 0; overscroll-behavior: contain; }
-/* The title and the way out stay in place while the text scrolls under them */
-.cap-row { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-right: -.7rem; padding-block: .9rem .6rem; background: linear-gradient(#14110e calc(100% - .6rem), transparent); }
-.sheet .cap-row h2 { margin: 0; outline: none; font-size: clamp(1.3rem, 11vw - .75rem, 2rem); }
-.cap-row .icon { flex: none; }
+#explained { width: min(41rem, 100vw - 2rem); }
 #explained p { line-height: 1.4; text-wrap: pretty; }
 #explained > p + p { margin-top: .7rem; }
 .explain { margin-block: .7rem .9rem; padding-bottom: .7rem; border-bottom: 1px solid var(--hair); }
 .explain > div { display: flex; gap: .6rem; padding: .38rem 0; }
 .explain i { width: 1.9rem; padding-top: .2rem; }
 .sheet .quiet { text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: .25em; padding: 0; }
-.sheet .next { display: block; margin: .6rem auto 0; }
 
 @media (hover: hover) {
   .quiet:hover { color: var(--paper); }

@@ -683,7 +683,7 @@
     lens.showModal();
   }
   lens.addEventListener("click", () => lens.close());
-  explained.addEventListener("click", e => { if (e.target === explained || e.target.closest("#understood")) explained.close(); }); // the button, or a tap outside
+  for (const box of $$(".sheet")) box.addEventListener("click", e => { if (e.target === box || e.target.closest(".leave")) box.close(); }); // the cross, or a tap outside
 
   /* ---------- the Teller (Claude) reads all three ---------- */
   let voice = null;     // aborts the request
@@ -898,9 +898,8 @@
     keyState.textContent = heard.textContent = "";
     showSettings();
     sheet.showModal();
+    sheet.scrollTop = 0;
   });
-  $("#done").addEventListener("click", () => sheet.close());
-  sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); }); // a tap outside
   sheet.addEventListener("close", prompt);
   soundBtn.addEventListener("click", () => { Sound.toggle(); heard.textContent = ""; showSettings(); });
   $("#test").addEventListener("click", async () => { heard.textContent = ""; heard.textContent = await Sound.test(); });
