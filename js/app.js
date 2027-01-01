@@ -6,7 +6,7 @@
   const KEY = "tarot-reading";
 
   const body = document.body, deckEl = $("#deck"), fan = $("#fan"), wheel = $("#wheel");
-  const cue = $("#cue"), next = $("#next"), after = $("#after"), together = $("#together"), reading = $("#reading"), lens = $("#lens"), explained = $("#explained");
+  const cue = $("#cue"), next = $("#next"), after = $("#after"), together = $("#together"), reading = $("#reading"), lens = $("#lens"), explained = $("#explained"), chronicle = $("#chronicle");
   const slots = $$(".slot"), places = $$(".place"), names = $$(".name"), whens = $$(".when"), other = $("#other");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const sleep = ms => new Promise(r => setTimeout(r, calm.matches ? Math.min(ms, 30) : ms));
@@ -894,6 +894,16 @@
     forget.hidden = $("#model-row").hidden = !Claude.ready;
     modelBox.value = Claude.model;
   };
+  $("#history").addEventListener("click", () => {
+    chronicle.showModal();
+    chronicle.scrollTop = 0;
+  });
+  chronicle.addEventListener("click", e => {
+    const note = e.target.closest(".src a");
+    if (!note) return;
+    e.preventDefault();
+    chronicle.querySelector(note.getAttribute("href"))?.scrollIntoView({ block: "nearest" });
+  });
   $("#settings").addEventListener("click", () => {
     keyBox.value = Claude.key;
     keyState.textContent = heard.textContent = "";

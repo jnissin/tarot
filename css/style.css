@@ -56,9 +56,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .icon { width: 44px; height: 44px; padding: 0; display: grid; place-items: center; }
 .icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
 [data-stage="deck"] #restart { display: none; }
-#settings { margin-left: auto; }
+#history { margin-left: auto; }
+#history + #settings { margin-left: .4rem; }
 #share { margin-left: auto; }
-#share:not([hidden]) + #settings { margin-left: .4rem; }
+#share:not([hidden]) ~ #history { margin-left: .4rem; }
 
 /* The three words open the page, then become the labels above the cards. */
 .table { padding-inline: 1rem; }
@@ -279,9 +280,19 @@ body:not([data-stage="deck"]) .colophon { opacity: 0; visibility: hidden; transi
 .option option { color: var(--paper); background: #14110e; }
 .sheet b { font: italic 400 1.15em/1 var(--display); color: var(--gold); }
 .sheet .faint { color: var(--faded); }
-#explained { width: min(41rem, 100vw - 2rem); }
-#explained p { line-height: 1.4; text-wrap: pretty; }
-#explained > p + p { margin-top: .7rem; }
+#explained, #chronicle { width: min(41rem, 100vw - 2rem); }
+#explained p, #chronicle p { line-height: 1.4; text-wrap: pretty; }
+#explained > p + p, #chronicle > p + p, #chronicle h3 + p { margin-top: .7rem; }
+#chronicle .cap-row { background: #14110e; padding-bottom: .75rem; }
+#chronicle h3 { font: italic 400 1.35rem/1.3 var(--display); color: var(--gold); margin-top: 1.35rem; }
+#chronicle a { color: var(--gold); text-underline-offset: .2em; }
+#chronicle .src { font-size: .68em; line-height: 0; }
+#chronicle .src a { color: var(--gold); text-decoration: none; padding-inline: .08em; }
+#chronicle .sources { margin: .55rem 0 0; padding: 0 0 0 1.3rem; color: var(--faded); font-size: 1rem; line-height: 1.4; }
+#chronicle .sources li { padding-left: .25rem; scroll-margin-top: 4.2rem; }
+#chronicle .sources li + li { margin-top: .45rem; }
+#chronicle .sources a { color: var(--faded); }
+#chronicle .sources i { font-style: italic; }
 .explain { margin-block: .7rem .9rem; padding-bottom: .7rem; border-bottom: 1px solid var(--hair); }
 .explain > div { display: flex; gap: .6rem; padding: .38rem 0; }
 .explain i { width: 1.9rem; padding-top: .2rem; }
@@ -294,6 +305,7 @@ body:not([data-stage="deck"]) .colophon { opacity: 0; visibility: hidden; transi
   .fan:not(.dragging) .pick:hover:not(.tucked) .back::after { opacity: 0; }
   .deck:hover .leaf:last-child { filter: brightness(1.15); }
   .reading .closer:hover { color: var(--paper); }
+  #chronicle a:hover, #chronicle .src a:hover { color: var(--paper); }
 }
 
 [data-stage="read"] { --cw: min(28vw, 30svh, 260px); }
