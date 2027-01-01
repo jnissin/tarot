@@ -649,7 +649,8 @@
       <section class="group">
         <h4>In life</h4>
         <p><b>Love.</b> ${esc(c.love)}</p>
-        <p><b>Work.</b> ${esc(c.work)}</p>
+        <p><b>Work and money.</b> ${esc(c.work)}</p>
+        <p><b>Yourself.</b> ${esc(c.self)}</p>
       </section>
       <section class="group">
         <h4>In your reading</h4>

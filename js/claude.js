@@ -98,7 +98,8 @@ Ways it might touch a life, as the group saw them: ${(reversed ? c.rways : c.way
 Keywords the other way up: ${reversed ? c.u : c.r}
 The picture, described upright: ${c.pic}
 In love: ${c.love}
-In work: ${c.work}
+In work and money: ${c.work}
+In oneself: ${c.self}
 Question the group was given: ${c.ask}
 </card>`;
     return `It is ${clock(now)}.
