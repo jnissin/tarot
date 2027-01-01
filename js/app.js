@@ -2,13 +2,12 @@
    Stages (on <body data-stage>): deck -> draw -> read. */
 (() => {
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-  const POSITIONS = ["Past", "Present", "Future"];
   const GLOW = { major: "#b98a34", wands: "#b4502a", cups: "#3c7391", swords: "#74899a", pentacles: "#7f8a35" };
   const KEY = "tarot-reading";
 
   const body = document.body, deckEl = $("#deck"), fan = $("#fan"), wheel = $("#wheel");
   const cue = $("#cue"), next = $("#next"), after = $("#after"), together = $("#together"), reading = $("#reading"), lens = $("#lens");
-  const slots = $$(".slot"), places = $$(".place"), names = $$(".name");
+  const slots = $$(".slot"), places = $$(".place"), names = $$(".name"), whens = $$(".when"), other = $("#other");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const sleep = ms => new Promise(r => setTimeout(r, calm.matches ? Math.min(ms, 30) : ms));
   const move = (el, frames, opts) => el.animate(frames, { easing: "cubic-bezier(.22,.8,.24,1)", ...opts, ...(calm.matches ? { duration: 1, delay: 0 } : {}) });
@@ -22,12 +21,34 @@
   let reversals = true;
   try { reversals = localStorage.getItem("tarot-reversals") !== "off"; } catch {}
 
+  /* ---------- the spread: what the three places stand for ---------- */
+  const SPREAD = "tarot-spread";
+  const byId = id => SPREADS.find(s => s.id === id) || SPREADS[0];
+  let layout = SPREADS[0]; // stays through "Start over", and is remembered for the next visit
+  try { layout = byId(localStorage.getItem(SPREAD)); } catch {}
+  const titled = l => l.places.join(", ");
+  const following = () => SPREADS[(SPREADS.indexOf(layout) + 1) % SPREADS.length];
+  function showLayout() {
+    whens.forEach((el, i) => { el.textContent = layout.places[i]; });
+    other.textContent = `Or ${titled(following())}`;
+    document.title = titled(layout);
+  }
+  function swap() {
+    layout = following();
+    try { localStorage.setItem(SPREAD, layout.id); } catch {}
+    showLayout();
+    whens.forEach((el, i) => move(el, [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 600, delay: i * 90, fill: "backwards" }));
+    move(other, [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 270, fill: "backwards" });
+    prompt();
+  }
+  other.addEventListener("click", swap);
+
   /* ---------- keeping the reading through an accidental refresh ---------- */
   const stage = () => body.dataset.stage;
   function save() {
     try {
       if (stage() === "deck") sessionStorage.removeItem(KEY);
-      else sessionStorage.setItem(KEY, JSON.stringify({ order, drawn, open, began, told: kept() }));
+      else sessionStorage.setItem(KEY, JSON.stringify({ spread: layout.id, order, drawn, open, began, told: kept() }));
     } catch {}
   }
   /* What the Teller has said so far. If the page is lost before the end, the beginning is still there. */
@@ -39,6 +60,7 @@
       const s = JSON.parse(sessionStorage.getItem(KEY));
       if (!s || s.order.length !== Deck.cards.length) return false;
       ({ order, drawn, open, began = Date.now(), told = null } = s);
+      layout = byId(s.spread);
       if (told) said = told.text.length;
       else if (open === "all") open = 2;
       return true;
@@ -86,11 +108,11 @@
       together.setAttribute("aria-pressed", open === "all");
       if (Claude.ready && !told) Claude.load().catch(() => {}); // so that the button answers at once
     }
-    if (stage() === "deck") say("Tap the deck to shuffle, and tap again when it feels right.");
+    if (stage() === "deck") say(layout.begin);
     else if (stage() === "draw") {
-      const p = POSITIONS[Math.min(at, 2)];
+      const p = layout.places[Math.min(at, 2)];
       say(rot.max > 0 ? `Choose a card for the ${p} and swipe it up.` : `Choose a card for the ${p}.`);
-    } else if (!finished) say(`Turn over the ${POSITIONS[waiting]}.`);
+    } else if (!finished) say(`Turn over the ${layout.places[waiting]}.`);
   }
 
   /* ---------- the deck ---------- */
@@ -146,6 +168,7 @@
     const ended = new Promise(r => { finish = () => { over = true; r(); }; });
     const last = setTimeout(finish, LONGEST);
     startedAt = performance.now();
+    other.disabled = true; // the places are settled before the cards are
     say("Shuffling. Tap to stop.");
     const drain = line.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: LONGEST, fill: "forwards" });
     line.classList.add("on");
@@ -510,7 +533,7 @@
   const nameOf = d => Deck.cards[d.id].t + (d.rev ? ", reversed" : "");
   function label(i) {
     const d = drawn[i], el = places[i].firstChild;
-    el.setAttribute("aria-label", d.shown ? `${POSITIONS[i]}: ${nameOf(d)}. Read` : `${POSITIONS[i]}, face down. Turn over`);
+    el.setAttribute("aria-label", d.shown ? `${layout.places[i]}: ${nameOf(d)}. Read` : `${layout.places[i]}, face down. Turn over`);
     names[i].innerHTML = d.shown ? `${esc(Deck.cards[d.id].t)}${d.rev ? " <span>reversed</span>" : ""}` : ""; // the button already says it to screen readers
   }
 
@@ -557,7 +580,7 @@
   function notYet(i, first) {
     move(places[i].firstChild, [{ transform: "none" }, { transform: "scale(.97)", offset: 0.4 }, { transform: "none" }], { duration: 320, easing: "ease-out" });
     move(places[first].firstChild, [{ transform: "none" }, { transform: "translateY(-3px) scale(1.025)", offset: 0.4 }, { transform: "none" }], { duration: 850, delay: 120, easing: "ease-in-out", composite: "add" }); // on top of its breathing
-    say(`The ${POSITIONS[first]} comes first.`);
+    say(`The ${layout.places[first]} comes first.`);
   }
   async function turnOver(i) {
     if (stage() !== "read" || busy) return;
@@ -586,12 +609,6 @@
   /* ---------- the reading ---------- */
   const esc = s => s.replace(/[&<>]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[m])).replace(/'/g, "’");
   const capital = s => s[0].toUpperCase() + s.slice(1);
-  /* Where to look for the card in one's own life, by its place on the table */
-  const LOOK = [
-    "something behind you that still has a hold on you. Perhaps:",
-    "something you are in the middle of. Perhaps:",
-    "something on its way, or something you could still steer around. Perhaps:"
-  ];
   function page(i) {
     const d = drawn[i], c = Deck.cards[d.id];
     const upright = ["Upright", c.e, c.u, c.up], reversed = ["Reversed", c.er, c.r, capital(c.rev.replace(/^Reversed, /, ""))];
@@ -606,7 +623,7 @@
       <p><b>In love.</b> ${esc(c.love)}</p>
       <p><b>In work.</b> ${esc(c.work)}</p>
       ${c.about.map(([name, text]) => `<p><b>${name}</b> ${esc(text)}</p>`).join("\n      ")}
-      <p><b>As your ${POSITIONS[i]},</b> this could be ${LOOK[i]}</p>
+      <p>${layout.look[i].replace(/^[^,]+,/, "<b>$&</b>")}</p>
       <ul class="ways">${(d.rev ? c.rways : c.ways).map(w => `<li>${esc(capital(w))}.</li>`).join("")}</ul>
       <p class="other">If none of these is yours, what came to mind first?</p>
       <p class="other"><b>${otherName}, it would be:</b> ${esc(otherWords)}. ${esc(otherMeaning)}</p>
@@ -645,7 +662,7 @@
     const mine = told = { text: "", done: false, error: "" };
     said = 0;
     voice = new AbortController();
-    Claude.read(drawn.map(d => ({ card: Deck.cards[d.id], reversed: d.rev })), {
+    Claude.read(layout, drawn.map(d => ({ card: Deck.cards[d.id], reversed: d.rev })), {
       reversals, signal: voice.signal,
       onText: t => { mine.text += t.replace(/[*#_]/g, ""); }
     }).then(whole => {
@@ -747,10 +764,10 @@
     const cards = drawn.map((d, i) => {
       const c = Deck.cards[d.id];
       const [essence, meaning] = d.rev ? [c.er, capital(c.rev.replace(/^Reversed, /, ""))] : [c.e, c.up];
-      return [`${POSITIONS[i]}: ${nameOf(d)}`, essence, meaning, c.ask].join("\n").replace(/'/g, "’");
+      return [`${layout.places[i]}: ${nameOf(d)}`, essence, meaning, c.ask].join("\n").replace(/'/g, "’");
     });
     return [
-      `Past, Present, Future\nA tarot reading, ${part({ day: "numeric", month: "long", year: "numeric" })}, ${part({ hour: "2-digit", minute: "2-digit" })}`,
+      `${titled(layout)}\nA tarot reading, ${part({ day: "numeric", month: "long", year: "numeric" })}, ${part({ hour: "2-digit", minute: "2-digit" })}`,
       ...cards,
       ...(story ? [`The three together, as read by the Teller\n\n${story}`] : []),
       location.href.split(/[?#]/)[0]
@@ -819,6 +836,7 @@
       delete body.dataset.open;
       body.style.removeProperty("--glow");
       body.dataset.stage = "deck";
+      other.disabled = false;
       body.classList.remove("dealing");
       deckEl.getAnimations().forEach(a => a.cancel());
       prompt();
@@ -893,7 +911,9 @@
 
   /* ---------- begin ---------- */
   showSettings();
-  if (restore()) {
+  const resumed = restore();
+  showLayout();
+  if (resumed) {
     body.dataset.stage = drawn.length === 3 ? "read" : "draw";
     drawn.forEach((_, i) => lay(i));
     if (stage() === "draw") buildFan();

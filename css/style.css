@@ -73,7 +73,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .slot.now .when { color: var(--paper); }
 [data-stage="deck"] .spread { padding-top: clamp(.5rem, 9svh, 8rem); gap: clamp(1rem, 5vw, 5rem); }
 [data-stage="deck"] .slot { min-width: 0; }
-[data-stage="deck"] .when { font-size: clamp(2.1rem, 7.6vw, 6rem); line-height: 1.15; color: var(--paper); }
+[data-stage="deck"] .when { font-size: min(clamp(2.1rem, 7.6vw, 6rem), (100vw - 2rem) / 10.6); line-height: 1.15; color: var(--paper); }
+
+/* The other spread, one tap away until the shuffle begins */
+#other { font-size: 1.05rem; padding-inline: .8rem; text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: .3em; }
+#other:disabled { opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
+body:not([data-stage="deck"]) #other { display: none; }
 
 .place {
   position: relative; width: var(--cw); aspect-ratio: 1 / var(--ratio); margin-inline: auto;
@@ -93,18 +98,20 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .name span { display: block; color: var(--faded); }
 
 .cue { min-height: 3.2rem; display: grid; place-items: center; padding-block: .5rem; color: var(--paper); }
-[data-stage="deck"] .cue { padding-top: 1rem; color: var(--faded); }
+[data-stage="deck"] .cue { padding-top: .4rem; color: var(--faded); }
 .cue p { max-width: 34rem; text-wrap: balance; }
-.after { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-top: .8rem; }
+.after { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; margin-block: .8rem .6rem; }
 .next {
-  min-height: 48px; padding: .3rem 1.3rem .4rem;
+  min-height: 48px; padding: .3rem 1.2rem .4rem; white-space: nowrap;
   font: italic 400 1.35rem/1.3 var(--display);
-  border: 1px solid var(--gold); border-radius: 4px;
-  transition: background .3s, color .3s;
+  border: 1px solid rgba(196, 156, 94, .7); border-radius: 8px;
+  background: linear-gradient(#2e2519, #1d1710);
+  box-shadow: inset 0 1px 0 rgba(234, 223, 201, .1), 0 3px 10px rgba(0, 0, 0, .55);
+  transition: filter .25s, transform .15s, background .25s, color .25s;
 }
-.next:active { background: var(--gold); color: var(--ink); }
-#together { border-color: transparent; color: var(--gold); padding-inline: .6rem; }
-#together:active, #together[aria-pressed="true"] { background: none; color: var(--paper); }
+.next:active { transform: translateY(1px); filter: brightness(.88); }
+#together { color: var(--ink); border-color: #d9b679; background: linear-gradient(#d6b073, #b98f50); box-shadow: inset 0 1px 0 rgba(255, 240, 210, .45), 0 3px 10px rgba(0, 0, 0, .55); }
+#together[aria-pressed="true"] { color: var(--gold); border-color: var(--hair); background: rgba(196, 156, 94, .1); box-shadow: none; transform: none; filter: none; cursor: default; } /* its page is open */
 
 /* Cards */
 .back, .front { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -253,8 +260,7 @@ body:not([data-stage="deck"]) .colophon { opacity: 0; visibility: hidden; transi
 
 @media (hover: hover) {
   .quiet:hover { color: var(--paper); }
-  #next:hover, #done:hover { background: var(--gold); color: var(--ink); }
-  #together:hover { color: var(--paper); }
+  .next:hover:not(:active, [aria-pressed="true"]) { filter: brightness(1.15); }
   .fan:not(.dragging) .pick:hover:not(.tucked) .lift { transform: translateY(-1.2rem); }
   .fan:not(.dragging) .pick:hover:not(.tucked) .back::after { opacity: 0; }
   .deck:hover .leaf:last-child { filter: brightness(1.15); }
@@ -277,6 +283,7 @@ body:not([data-stage="deck"]) .colophon { opacity: 0; visibility: hidden; transi
 @media (max-width: 599px) {
   [data-stage="read"] .spread { gap: .25rem; }
   .name { width: 29.6vw; font-size: min(.85rem, 3.75vw); }
+  .after .next { padding-inline: clamp(.6rem, 3.6vw, 1.1rem); }
 }
 
 /* Short phone screens: smaller cards, so that the meaning fits without scrolling. */
@@ -295,7 +302,8 @@ body:not([data-stage="deck"]) .colophon { opacity: 0; visibility: hidden; transi
   :root { --cw: 17svh; }
   [data-stage="deck"] .spread { padding-top: 0; }
   [data-stage="deck"] .when { font-size: 2rem; }
-  [data-stage="deck"] .cue { padding-top: 0; }
+  [data-stage="deck"] .cue { padding: 0; min-height: 0; }
+  #other { min-height: 30px; }
   [data-stage="read"] { --cw: min(28vw, 28svh); }
   .bar { height: 44px; padding-top: 0; }
   .colophon { display: none; }

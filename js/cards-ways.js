@@ -1,6 +1,6 @@
 /* Ways a card might touch a life: three for the upright card, three for the reversed one.
    They are possibilities to try on, different in kind, and none of them is the answer.
-   Each completes "As your Past (or Present, or Future), it might be ...", so it has to work at any time.
+   Each completes "As your Past (or Obstacle, or Advice), it might be ...", so it has to work in any place.
    Same order as the cards: Major Arcana 0 to XXI, then each suit from Ace to King. */
 window.WAYS = {
 major: [
