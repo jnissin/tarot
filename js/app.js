@@ -6,7 +6,7 @@
   const KEY = "tarot-reading";
 
   const body = document.body, deckEl = $("#deck"), fan = $("#fan"), wheel = $("#wheel");
-  const cue = $("#cue"), next = $("#next"), after = $("#after"), together = $("#together"), reading = $("#reading"), lens = $("#lens");
+  const cue = $("#cue"), next = $("#next"), after = $("#after"), together = $("#together"), reading = $("#reading"), lens = $("#lens"), explained = $("#explained");
   const slots = $$(".slot"), places = $$(".place"), names = $$(".name"), whens = $$(".when"), other = $("#other");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const sleep = ms => new Promise(r => setTimeout(r, calm.matches ? Math.min(ms, 30) : ms));
@@ -632,23 +632,35 @@
     const d = drawn[i], c = Deck.cards[d.id];
     const upright = ["Upright", c.e, c.u, c.up], reversed = ["Reversed", c.er, c.r, capital(c.rev.replace(/^Reversed, /, ""))];
     const [[, essence, words, meaning], [otherName, , otherWords, otherMeaning]] = d.rev ? [reversed, upright] : [upright, reversed];
+    const part = ([mark, name, adds]) => `<div><i aria-hidden="true">${mark[0] === "#" ? `<svg><use href="${mark}"/></svg>` : mark}</i><dt>${esc(name)}</dt><dd>${esc(adds)}</dd></div>`;
     reading.innerHTML = `
       <h3>${esc(nameOf(d))}</h3>
       <p class="essence">${esc(essence)}</p>
       <p class="meaning">${esc(meaning)}</p>
       <p class="words">${esc(capital(words))}</p>
-      <p class="line">${esc(c.theme)}</p>
-      <p><b>In the picture.</b> ${esc(c.pic)}</p>
-      <p><b>In love.</b> ${esc(c.love)}</p>
-      <p><b>In work.</b> ${esc(c.work)}</p>
-      ${c.about.map(([name, text]) => `<p><b>${name}</b> ${esc(text)}</p>`).join("\n      ")}
-      <p>${layout.look[i].replace(/^[^,]+,/, "<b>$&</b>")}</p>
-      <ul class="ways">${(d.rev ? c.rways : c.ways).map(w => `<li>${esc(capital(w))}.</li>`).join("")}</ul>
-      <p class="other">If none of these is yours, what came to mind first?</p>
-      <p class="other"><b>${otherName}, it would be:</b> ${esc(otherWords)}. ${esc(otherMeaning)}</p>
-      <p class="ask">${esc(c.ask)}</p>
-      <button class="closer" type="button">Look closer at the card</button>`;
-    reading.querySelector(".closer").addEventListener("click", look);
+      <section class="group">
+        <div class="head"><h4>How the card is built</h4> <button class="closer" data-explain type="button" aria-haspopup="dialog">What are these?</button></div>
+        <dl class="parts">${c.parts.map(part).join("")}${d.rev ? part(["#turned", "Reversed", c.change]).replace("<div>", '<div class="turned">') : ""}</dl>
+        <p class="sum">${esc(d.rev ? c.rsum : c.sum)}</p>
+        ${c.about.map(([name, text]) => `<p><b>${name}</b> ${esc(text)}</p>`).join("\n        ")}
+        <p><b>The picture.</b> ${esc(c.pic)}</p>
+        <p class="other"><b>${otherName}, it would be:</b> ${esc(otherWords)}. ${esc(otherMeaning)}</p>
+      </section>
+      <section class="group">
+        <h4>In life</h4>
+        <p><b>Love.</b> ${esc(c.love)}</p>
+        <p><b>Work.</b> ${esc(c.work)}</p>
+      </section>
+      <section class="group">
+        <h4>In your reading</h4>
+        <p>${layout.look[i].replace(/^[^,]+,/, "<b>$&</b>")}</p>
+        <ul class="ways">${(d.rev ? c.rways : c.ways).map(w => `<li>${esc(capital(w))}.</li>`).join("")}</ul>
+        <p class="other">If none of these is yours, what came to mind first?</p>
+        <p class="ask">${esc(c.ask)}</p>
+      </section>
+      <button class="closer" data-look type="button">Look closer at the card</button>`;
+    reading.querySelector("[data-look]").addEventListener("click", look);
+    reading.querySelector("[data-explain]").addEventListener("click", () => { explained.showModal(); explained.scrollTop = 0; });
     body.style.setProperty("--glow", GLOW[c.suit]);
   }
   function read(i) {
@@ -671,6 +683,7 @@
     lens.showModal();
   }
   lens.addEventListener("click", () => lens.close());
+  explained.addEventListener("click", e => { if (e.target === explained || e.target.closest(".next")) explained.close(); }); // the button, or a tap outside
 
   /* ---------- the Teller (Claude) reads all three ---------- */
   let voice = null;     // aborts the request

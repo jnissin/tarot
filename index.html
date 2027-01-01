@@ -54,6 +54,22 @@
 
 <dialog class="lens" id="lens" aria-label="Card, enlarged"><button type="button" aria-label="Close"><img alt=""></button></dialog>
 
+<dialog class="sheet" id="explained" aria-labelledby="explained-title">
+  <h2 id="explained-title">The parts of a card</h2>
+  <p class="faint">Each part adds something of its own. The meaning is what they say together.</p>
+  <div class="explain">
+    <div><i aria-hidden="true"><svg><use href="#major"/></svg></i><p><b>Arcana.</b> How large it is. Major cards mark the larger turns in a life, Minor cards the days in between.</p></div>
+    <div><i aria-hidden="true">VII</i><p><b>Number.</b> How far along it is, from the Ace that begins to the Ten that completes. On a Major card, its place among the twenty-two.</p></div>
+    <div><i aria-hidden="true"><svg><use href="#rank"/></svg></i><p><b>Rank.</b> How it is done, or by whom: a curious Page, a Knight in pursuit, a Queen who understands, a King in command.</p></div>
+    <div><i aria-hidden="true"><svg><use href="#fire"/></svg></i><p><b>Suit.</b> Which part of life. Wands are fire and drive, Cups water and feeling, Swords air, thought and truth, Pentacles earth and worldly things.</p></div>
+    <div><i aria-hidden="true"><svg><use href="#picture"/></svg></i><p><b>Picture.</b> What sets this card apart. Begin with whatever you notice first.</p></div>
+    <div><i aria-hidden="true"><svg><use href="#turned"/></svg></i><p><b>Reversed.</b> The same card with something changed: held back, overdone, turned inward, or beginning to ease.</p></div>
+  </div>
+  <p><b>Across your three cards,</b> look for what repeats. Two of a suit point to the same part of life, and several Major cards to something larger.</p>
+  <p class="faint">These are customs, not rules. Readers differ, and so may you.</p>
+  <button class="next" type="button">Close</button>
+</dialog>
+
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
   <h2 id="sheet-title">Settings</h2>
   <button class="option" id="sound" type="button" role="switch"><span>Sound</span> <span class="state"></span></button>
@@ -70,12 +86,25 @@
   <button class="next" id="done" type="button">Done</button>
 </dialog>
 
+<svg hidden>
+  <symbol id="major" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="minor" viewBox="0 0 24 24"><path d="M12 5l5 7-5 7-5-7z"/></symbol>
+  <symbol id="rank" viewBox="0 0 24 24"><path d="M4 18V8l4.5 4L12 5.5l3.5 6.5L20 8v10z"/></symbol>
+  <symbol id="fire" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/></symbol>
+  <symbol id="water" viewBox="0 0 24 24"><path d="M12 20L3 4h18z"/></symbol>
+  <symbol id="air" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM6.4 14h11.2"/></symbol>
+  <symbol id="earth" viewBox="0 0 24 24"><path d="M12 20L3 4h18zM6.4 10h11.2"/></symbol>
+  <symbol id="picture" viewBox="0 0 24 24"><path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="turned" viewBox="0 0 24 24"><path d="M5 9a7.5 7.5 0 1 1-.6 5"/><path d="M4.6 4.6v4.8h4.8"/></symbol>
+</svg>
+
 <noscript>This page needs JavaScript to shuffle the cards.</noscript>
 
 <script src="js/cards-major.js"></script>
 <script src="js/cards-minor-1.js"></script>
 <script src="js/cards-minor-2.js"></script>
 <script src="js/cards-ways.js"></script>
+<script src="js/cards-parts.js"></script>
 <script src="js/deck.js"></script>
 <script src="js/spreads.js"></script>
 <script src="js/sound.js"></script>

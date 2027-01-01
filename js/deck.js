@@ -20,16 +20,30 @@ window.Deck = (() => {
   const SUITS = [
     ["Wands", window.WANDS, "drive", "Wands belong to fire: drive, passion, work."],
     ["Cups", window.CUPS, "feeling", "Cups belong to water: feeling, love, intuition."],
-    ["Swords", window.SWORDS, "thought", "Swords belong to air: thought, truth, conflict."],
+    ["Swords", window.SWORDS, "thought and truth", "Swords belong to air: thought, truth, conflict."],
     ["Pentacles", window.PENTACLES, "worldly things", "Pentacles belong to earth: body, home, money."]
+  ];
+  const ELEMENT = { Wands: "fire", Cups: "water", Swords: "air", Pentacles: "earth" };
+  const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  /* The Major Arcana walk in three rows of seven, with The Fool outside them: [name, theme, about]. */
+  const ROWS = [
+    ["Outside the count", "free to begin", ""],
+    ["In the first seven", "life in the world", "The first seven, from The Magician to The Chariot, are about finding a place in the world."],
+    ["In the middle seven", "the search within", "The middle seven, from Strength to Temperance, turn inward, to what a person is made of."],
+    ["In the last seven", "greater forces", "The last seven, from The Devil to The World, are about forces greater than one person."]
   ];
   const src = name => `resources/cards/${name}.jpg`;
 
-  const cards = window.MAJOR.map(c => ({
-    ...c, img: src(c.img), suit: "major",
-    theme: `Major Arcana, ${c.n}`,
-    about: [["The number.", `${c.n} of the Major Arcana, the twenty-two cards, numbered 0 to XXI, that mark the larger turns in a life.`]]
-  }));
+  /* parts: what a card is built from, each [symbol, name, what it adds]. A symbol is the id of an icon in index.html, or a numeral. */
+  const cards = window.MAJOR.map((c, i) => {
+    const [row, matter, about] = ROWS[Math.ceil(i / 7)];
+    return {
+      ...c, img: src(c.img), suit: "major",
+      theme: `Major Arcana, ${c.n}`,
+      parts: [["#major", "Major Arcana", "a larger turn"], [c.n, row, matter]],
+      about: [["The arcana.", "The twenty-two Major cards mark the larger turns in a life."], ["The number.", `${about} ${window.STANDS[i]}`.trim()]]
+    };
+  });
   for (const [suit, list, matter, element] of SUITS) {
     list.forEach((c, i) => cards.push({
       ...c,
@@ -37,11 +51,19 @@ window.Deck = (() => {
       img: src(suit + String(i + 1).padStart(2, "0")),
       suit: suit.toLowerCase(),
       theme: `${RANKS[i][0]} for ${RANKS[i][1]}, ${suit} for ${matter}`,
+      parts: [["#minor", "Minor Arcana", "everyday life"], [ROMAN[i] || "#rank", RANKS[i][0], RANKS[i][1]], [`#${ELEMENT[suit]}`, `${suit}, of ${ELEMENT[suit]}`, matter]],
       about: [[i < 10 ? "The number." : "The rank.", RANKS[i][2]], ["The suit.", element]]
     }));
   }
-  const ways = ["major", ...SUITS.map(s => s[0].toLowerCase())].flatMap(suit => window.WAYS[suit]);
-  cards.forEach((c, id) => { c.id = id; [c.ways, c.rways] = ways[id]; });
+  const all = lists => ["major", ...SUITS.map(s => s[0].toLowerCase())].flatMap(suit => lists[suit]);
+  const ways = all(window.WAYS), built = all(window.PARTS);
+  cards.forEach((c, id) => {
+    c.id = id;
+    [c.ways, c.rways] = ways[id];
+    const [detail, sum, change, rsum] = built[id];
+    c.parts.push(["#picture", "The picture", detail]);
+    Object.assign(c, { sum, change, rsum });
+  });
 
   /* Uniform integer in [0, n). Values from the uneven tail of the 32-bit range
      are thrown away, so no result is even slightly more likely than another. */
