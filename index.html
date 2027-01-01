@@ -55,7 +55,10 @@
 <dialog class="lens" id="lens" aria-label="Card, enlarged"><button type="button" aria-label="Close"><img alt=""></button></dialog>
 
 <dialog class="sheet" id="explained" aria-labelledby="explained-title">
-  <h2 id="explained-title">The parts of a card</h2>
+  <div class="cap-row">
+    <h2 id="explained-title" tabindex="-1" autofocus>The parts of a card</h2>
+    <button class="quiet icon" id="understood" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
   <p class="faint">Each part adds something of its own. The meaning is what they say together.</p>
   <div class="explain">
     <div><i aria-hidden="true"><svg><use href="#major"/></svg></i><p><b>Arcana.</b> How large it is. Major cards mark the larger turns in a life, Minor cards the days in between.</p></div>
@@ -67,7 +70,6 @@
   </div>
   <p><b>Across your three cards,</b> look for what repeats. Two of a suit point to the same part of life, and several Major cards to something larger.</p>
   <p class="faint">These are customs, not rules. Readers differ, and so may you.</p>
-  <button class="next" type="button">Close</button>
 </dialog>
 
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">

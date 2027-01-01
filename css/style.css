@@ -276,7 +276,11 @@ body:not([data-stage="deck"]) .colophon { opacity: 0; visibility: hidden; transi
 .option option { color: var(--paper); background: #14110e; }
 .sheet b { font: italic 400 1.15em/1 var(--display); color: var(--gold); }
 .sheet .faint { color: var(--faded); }
-#explained { width: min(41rem, 100vw - 2.6rem); }
+#explained { width: min(41rem, 100vw - 2.6rem); padding-top: 0; overscroll-behavior: contain; }
+/* The title and the way out stay in place while the text scrolls under them */
+.cap-row { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-right: -.7rem; padding-block: .9rem .6rem; background: linear-gradient(#14110e calc(100% - .6rem), transparent); }
+.sheet .cap-row h2 { margin: 0; outline: none; font-size: clamp(1.3rem, 11vw - .75rem, 2rem); }
+.cap-row .icon { flex: none; }
 #explained p { line-height: 1.4; text-wrap: pretty; }
 #explained > p + p { margin-top: .7rem; }
 .explain { margin-block: .7rem .9rem; padding-bottom: .7rem; border-bottom: 1px solid var(--hair); }

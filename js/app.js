@@ -683,7 +683,7 @@
     lens.showModal();
   }
   lens.addEventListener("click", () => lens.close());
-  explained.addEventListener("click", e => { if (e.target === explained || e.target.closest(".next")) explained.close(); }); // the button, or a tap outside
+  explained.addEventListener("click", e => { if (e.target === explained || e.target.closest("#understood")) explained.close(); }); // the button, or a tap outside
 
   /* ---------- the Teller (Claude) reads all three ---------- */
   let voice = null;     // aborts the request
