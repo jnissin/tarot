@@ -12,7 +12,7 @@ window.SPREADS = [
       "As your Future, this could be something on its way, or something you could still steer around. Perhaps:"
     ],
     asked: "They asked no particular question, and this is a single reading that they cannot reply to.",
-    story: "The past leads to the present, and the present leans toward a future that can still change. It can reach up to about a year back and a year ahead."
+    story: "The past leads to the present, and the present leans toward a future that can still change."
   },
   {
     id: "matter",
