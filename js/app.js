@@ -115,13 +115,31 @@
     } else if (!finished) say(`Turn over the ${layout.places[waiting]}.`);
   }
 
+  /* ---------- the backs ---------- */
+  /* Worn in six ways, in no visible order, and never the same within three cards. The wear belongs to the place in the fan
+     and not to the card, so that no card can be known by its back. It is the same every time, also after a refresh. */
+  const wear = [];
+  for (let n = 7; wear.length < Deck.cards.length;) {
+    n = (n * 1103515245 + 12345) % 2147483648;
+    const w = 1 + (n >> 16) % 6;
+    if (!wear.slice(-2).includes(w)) wear.push(w);
+  }
+  /* The three on the table never share one: once a card is drawn, the others worn like it take the next wear. */
+  function wornAs(at) {
+    const i = drawn.findIndex(d => d.at === at), before = (i < 0 ? drawn : drawn.slice(0, i)).map(d => wornAs(d.at));
+    let w = wear[at];
+    while (before.includes(w)) w = w % 6 + 1;
+    return w;
+  }
+  const back = at => `<span class="back w${wornAs(+at)}"></span>`;
+
   /* ---------- the deck ---------- */
   const LEAVES = 14;
   const rest = i => `translate(${-i * 0.35}px, ${-i * 0.7}px)`;
   const leaves = Array.from({ length: LEAVES }, (_, i) => {
     const el = document.createElement("span");
     el.className = "leaf";
-    el.innerHTML = '<span class="back"></span>';
+    el.innerHTML = back(i);
     el.style.transform = rest(i);
     deckEl.append(el);
     return el;
@@ -255,7 +273,7 @@
       el.dataset.at = i;
       el.tabIndex = -1;
       el.setAttribute("aria-label", `Card ${i + 1} of ${order.length}, face down`);
-      el.innerHTML = '<span class="lift"><span class="back"></span></span>';
+      el.innerHTML = `<span class="lift">${back(i)}</span>`;
       wheel.append(el);
       return el;
     });
@@ -407,7 +425,7 @@
     returning.delete(pick);
     pick.classList.remove("tucked");
     el.className = "air";
-    el.innerHTML = '<span class="back"></span>';
+    el.innerHTML = back(pick.dataset.at);
     el.style.transform = pose(now);
     body.append(el);
     pick.classList.add("gone");
@@ -521,7 +539,7 @@
     const el = document.createElement("button");
     el.type = "button";
     el.className = "card" + (d.shown ? " shown" : "");
-    el.innerHTML = '<span class="turn"><span class="back"></span><span class="front"><img alt="" draggable="false" decoding="async"></span></span>';
+    el.innerHTML = `<span class="turn">${back(d.at)}<span class="front"><img alt="" draggable="false" decoding="async"></span></span>`;
     const img = el.querySelector("img");
     img.src = c.img;
     img.classList.toggle("reversed", d.rev);
@@ -545,6 +563,7 @@
     const byKey = document.activeElement === pick && pick.matches(":focus-visible");
     const card = held ?? raise(pick), { now } = card, to = seen(places[i], 0, 1);
     drawn.push({ id: order[at].id, rev: reversals && order[at].rev, at, shown: false });
+    picks.forEach((el, j) => { if (!el.classList.contains("gone")) el.querySelector(".back").className = `back w${wornAs(j)}`; });
     const landing = held && fly(card, to, v);
     save();
     Sound.slide();

@@ -115,7 +115,12 @@ body:not([data-stage="deck"]) #other { display: none; }
 
 /* Cards */
 .back, .front { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.back { background: #11100d url("../assets/card-back.jpg") center / cover; box-shadow: inset 0 0 0 1px rgba(196, 156, 94, .5); }
+.back { background: #1b1711 url("../assets/back-1.jpg") center / cover; box-shadow: inset 0 0 0 1px rgba(196, 156, 94, .5); }
+.back.w2 { background-image: url("../assets/back-2.jpg"); } /* each worn in its own way */
+.back.w3 { background-image: url("../assets/back-3.jpg"); }
+.back.w4 { background-image: url("../assets/back-4.jpg"); }
+.back.w5 { background-image: url("../assets/back-5.jpg"); }
+.back.w6 { background-image: url("../assets/back-6.jpg"); }
 .front { transform: rotateY(180deg); background: #11100d; }
 .front img { width: 100%; height: 100%; display: block; }
 .reversed { transform: rotate(180deg); }
