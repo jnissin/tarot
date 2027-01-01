@@ -1,0 +1,177 @@
+/* The words js/deck.js puts on the cards. Same order as the cards: Major Arcana 0 to XXI, then each suit from Ace to King.
+   name and adds: a part of the card and what it adds. about: the paragraph about it. */
+window.LOCALE ||= {};
+LOCALE.deck = {
+  titles: {
+    major: [
+      "The Fool",
+      "The Magician",
+      "The High Priestess",
+      "The Empress",
+      "The Emperor",
+      "The Hierophant",
+      "The Lovers",
+      "The Chariot",
+      "Strength",
+      "The Hermit",
+      "Wheel of Fortune",
+      "Justice",
+      "The Hanged Man",
+      "Death",
+      "Temperance",
+      "The Devil",
+      "The Tower",
+      "The Star",
+      "The Moon",
+      "The Sun",
+      "Judgement",
+      "The World"
+    ],
+    wands: [
+      "Ace of Wands",
+      "Two of Wands",
+      "Three of Wands",
+      "Four of Wands",
+      "Five of Wands",
+      "Six of Wands",
+      "Seven of Wands",
+      "Eight of Wands",
+      "Nine of Wands",
+      "Ten of Wands",
+      "Page of Wands",
+      "Knight of Wands",
+      "Queen of Wands",
+      "King of Wands"
+    ],
+    cups: [
+      "Ace of Cups",
+      "Two of Cups",
+      "Three of Cups",
+      "Four of Cups",
+      "Five of Cups",
+      "Six of Cups",
+      "Seven of Cups",
+      "Eight of Cups",
+      "Nine of Cups",
+      "Ten of Cups",
+      "Page of Cups",
+      "Knight of Cups",
+      "Queen of Cups",
+      "King of Cups"
+    ],
+    swords: [
+      "Ace of Swords",
+      "Two of Swords",
+      "Three of Swords",
+      "Four of Swords",
+      "Five of Swords",
+      "Six of Swords",
+      "Seven of Swords",
+      "Eight of Swords",
+      "Nine of Swords",
+      "Ten of Swords",
+      "Page of Swords",
+      "Knight of Swords",
+      "Queen of Swords",
+      "King of Swords"
+    ],
+    pentacles: [
+      "Ace of Pentacles",
+      "Two of Pentacles",
+      "Three of Pentacles",
+      "Four of Pentacles",
+      "Five of Pentacles",
+      "Six of Pentacles",
+      "Seven of Pentacles",
+      "Eight of Pentacles",
+      "Nine of Pentacles",
+      "Ten of Pentacles",
+      "Page of Pentacles",
+      "Knight of Pentacles",
+      "Queen of Pentacles",
+      "King of Pentacles"
+    ]
+  },
+  /* Other ways the Teller may write a title in running text. Only titles that have any. */
+  aliases: {
+    "The Fool": ["the Fool"],
+    "The Magician": ["the Magician"],
+    "The High Priestess": ["the High Priestess"],
+    "The Empress": ["the Empress"],
+    "The Emperor": ["the Emperor"],
+    "The Hierophant": ["the Hierophant"],
+    "The Lovers": ["the Lovers"],
+    "The Chariot": ["the Chariot"],
+    "The Hermit": ["the Hermit"],
+    "The Hanged Man": ["the Hanged Man"],
+    "The Devil": ["the Devil"],
+    "The Tower": ["the Tower"],
+    "The Star": ["the Star"],
+    "The Moon": ["the Moon"],
+    "The Sun": ["the Sun"],
+    "The World": ["the World"]
+  },
+  /* One line about each card, for the Teller. */
+  themeMajor: "Major Arcana, {n}",
+  themeMinor: "{rank} for {rankAdds}, {suit} for {suitAdds}",
+  arcana: {
+    major: { name: "Major Arcana", adds: "a larger turn", about: "The twenty-two Major cards mark the larger turns in a life." },
+    minor: { name: "Minor Arcana", adds: "everyday life" }
+  },
+  rows: [ // The Fool alone, then three rows of seven
+    { name: "Outside the count", adds: "free to begin", about: "" },
+    { name: "In the first seven", adds: "life in the world", about: "The first seven, from The Magician to The Chariot, are about finding a place in the world." },
+    { name: "In the middle seven", adds: "the search within", about: "The middle seven, from Strength to Temperance, turn inward, to what a person is made of." },
+    { name: "In the last seven", adds: "greater forces", about: "The last seven, from The Devil to The World, are about forces greater than one person." }
+  ],
+  ranks: [ // Ace to Ten, then Page, Knight, Queen, King
+    { name: "Ace", adds: "beginnings", about: "The Ace is One: the seed of its suit, whole, before anyone has done anything with it." },
+    { name: "Two", adds: "balance", about: "One has become two, so now there is something to weigh: a partner, a rival, a choice." },
+    { name: "Three", adds: "growth", about: "Two things have made a third. Threes are about what grows once other people and other forces are involved." },
+    { name: "Four", adds: "stability", about: "Four corners make a room. Things hold still here, for rest, for safety, or for too long." },
+    { name: "Five", adds: "upheaval", about: "Five breaks the room that Four had built. Something is lost, fought over or shaken loose, halfway through the suit." },
+    { name: "Six", adds: "recovery", about: "After the trouble of Five, Six finds its footing. Help is given, a crossing is made, and the way gets easier." },
+    { name: "Seven", adds: "testing", about: "Seven stops to ask whether it is worth it. It tries a person’s nerve, faith and patience." },
+    { name: "Eight", adds: "momentum", about: "Eight is effort that has gathered weight. Things move, or they strain against whatever is holding them." },
+    { name: "Nine", adds: "culmination", about: "Nine is nearly the end, with the suit at its strongest. Every Nine in this deck shows one person, alone with what it has brought." },
+    { name: "Ten", adds: "completion", about: "Ten is the end of the count. The suit has gone as far as it can, and after it comes another Ace." },
+    { name: "Page", adds: "curiosity", about: "Pages are the youngest at court. They carry news, ask questions, and try things for the first time." },
+    { name: "Knight", adds: "pursuit", about: "Knights ride out after what the suit wants, each at his own speed, from a gallop to a standstill." },
+    { name: "Queen", adds: "understanding", about: "Queens hold the suit from within. They have understood it, and they live by it." },
+    { name: "King", adds: "command", about: "Kings hold the suit in the open. They direct it and answer for it, and other people depend on them." }
+  ],
+  suits: { // part: the name in the list of parts
+    wands: { name: "Wands", part: "Wands, of fire", adds: "drive", about: "Wands belong to fire: drive, passion, work." },
+    cups: { name: "Cups", part: "Cups, of water", adds: "feeling", about: "Cups belong to water: feeling, love, intuition." },
+    swords: { name: "Swords", part: "Swords, of air", adds: "thought and truth", about: "Swords belong to air: thought, truth, conflict." },
+    pentacles: { name: "Pentacles", part: "Pentacles, of earth", adds: "worldly things", about: "Pentacles belong to earth: body, home, money." }
+  },
+  picture: "The picture",
+  /* The bold words before each paragraph about the card. */
+  headings: { arcana: "The arcana.", number: "The number.", rank: "The rank.", suit: "The suit." },
+  /* Where each Major card stands, 0 to XXI. Follows the paragraph about its row. */
+  stands: [
+    "Zero stands outside the count. The Fool belongs to none of the three rows of seven that follow, and walks through them all.",
+    "The Magician comes first: one person, able to act.",
+    "After The Magician has acted, The High Priestess waits and listens.",
+    "With The Empress, things take shape and begin to grow.",
+    "The Empress lets things grow, and The Emperor gives them an order.",
+    "The Hierophant is where a person learns what others believed before them.",
+    "The Hierophant has taught them, and now The Lovers have to choose for themselves.",
+    "The Chariot ends the row, with a person who has found a direction and goes.",
+    "Strength begins the row: the first thing met on the way in is one’s own lion. In many older decks it trades places with Justice.",
+    "The Hermit leaves the noise behind, so that he can hear himself.",
+    "Wheel of Fortune stands near the middle of all twenty-two, where luck can turn either way.",
+    "Justice asks for an honest account before the search goes deeper. In many older decks it trades places with Strength.",
+    "The Hanged Man gives up the struggle, and that makes room for Death.",
+    "Death clears the ground, so that Temperance can mix something new.",
+    "Temperance ends the row, and brings what was found within into balance.",
+    "The Devil opens the row, with the force that is hardest to admit to.",
+    "The Tower breaks what The Devil had tied up, and clears the sky for The Star.",
+    "The Star follows The Tower: once the walls are down, the sky can be seen.",
+    "The Moon stands between The Star and The Sun: hope has been found, and the day has not come yet.",
+    "The Sun comes after the night of The Moon, when things can be seen for what they are.",
+    "Judgement is the last call before The World, when everything so far is looked at again.",
+    "The World is the last of all, and after it comes The Fool again."
+  ]
+};

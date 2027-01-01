@@ -1,6 +1,8 @@
 /* The table: shuffle, draw three, turn them over, read, begin again.
    Stages (on <body data-stage>): deck -> draw -> read. */
 (() => {
+  Lang.fill();
+  const ui = LOCALE.ui, { format } = Lang;
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const GLOW = { major: "#b98a34", wands: "#b4502a", cups: "#3c7391", swords: "#74899a", pentacles: "#7f8a35" };
   const KEY = "tarot-reading";
@@ -15,7 +17,7 @@
   let order = [];       // the shuffled deck: { id, rev }
   let drawn = [];       // up to three: { id, rev, at, shown }
   let open = null;      // which position is being read, or "all" for Claude's reading
-  let told = null;      // Claude's reading: { text, done, error }
+  let told = null;      // Claude's reading: { text, done, error: null or { code, detail } }
   let began = 0;        // when the deck was shuffled
   let busy = false;
   let reversals = true;
@@ -30,7 +32,7 @@
   const following = () => SPREADS[(SPREADS.indexOf(layout) + 1) % SPREADS.length];
   function showLayout() {
     whens.forEach((el, i) => { el.textContent = layout.places[i]; });
-    other.textContent = `Or ${titled(following())}`;
+    other.textContent = format(ui.otherSpread, { places: titled(following()) });
     document.title = titled(layout);
   }
   function swap() {
@@ -52,7 +54,7 @@
     } catch {}
   }
   /* What the Teller has said so far. If the page is lost before the end, the beginning is still there. */
-  const kept = () => !told?.text ? null : told.done ? told : { ...told, text: told.text.trimEnd(), error: told.error || "The story was cut short." };
+  const kept = () => !told?.text ? null : told.done ? told : { ...told, text: told.text.trimEnd(), error: told.error || { code: "cut-short" } };
   addEventListener("pagehide", save);
   document.addEventListener("visibilitychange", () => { if (document.hidden) save(); }); // a phone may drop the page after this
   function restore() {
@@ -110,9 +112,8 @@
     }
     if (stage() === "deck") say(layout.begin);
     else if (stage() === "draw") {
-      const p = layout.places[Math.min(at, 2)];
-      say(rot.max > 0 ? `Choose a card for the ${p} and swipe it up.` : `Choose a card for the ${p}.`);
-    } else if (!finished) say(`Turn over the ${layout.places[waiting]}.`);
+      say((rot.max > 0 ? layout.chooseSwipe : layout.choose)[Math.min(at, 2)]); // the third card is still in the air when at is 3
+    } else if (!finished) say(layout.turn[waiting]);
   }
 
   /* ---------- the backs ---------- */
@@ -187,7 +188,7 @@
     const last = setTimeout(finish, LONGEST);
     startedAt = performance.now();
     other.disabled = true; // the places are settled before the cards are
-    say("Shuffling. Tap to stop.");
+    say(ui.shuffling);
     const drain = line.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: LONGEST, fill: "forwards" });
     line.classList.add("on");
     let pace = 1, turn = 0;
@@ -272,7 +273,7 @@
       el.className = "pick" + (taken.has(i) ? " gone" : "");
       el.dataset.at = i;
       el.tabIndex = -1;
-      el.setAttribute("aria-label", `Card ${i + 1} of ${order.length}, face down`);
+      el.setAttribute("aria-label", format(ui.faceDown, { n: i + 1, total: order.length }));
       el.innerHTML = `<span class="lift">${back(i)}</span>`;
       wheel.append(el);
       return el;
@@ -548,11 +549,11 @@
     label(i);
     return el;
   }
-  const nameOf = d => Deck.cards[d.id].t + (d.rev ? ", reversed" : "");
+  const nameOf = d => (d.rev ? format(ui.reversedName, { title: Deck.cards[d.id].t }) : Deck.cards[d.id].t);
   function label(i) {
     const d = drawn[i], el = places[i].firstChild;
-    el.setAttribute("aria-label", d.shown ? `${layout.places[i]}: ${nameOf(d)}. Read` : `${layout.places[i]}, face down. Turn over`);
-    names[i].innerHTML = d.shown ? `${esc(Deck.cards[d.id].t)}${d.rev ? " <span>reversed</span>" : ""}` : ""; // the button already says it to screen readers
+    el.setAttribute("aria-label", format(d.shown ? ui.shown : ui.hidden, { place: layout.places[i], name: nameOf(d) }));
+    names[i].innerHTML = d.shown ? `${esc(Deck.cards[d.id].t)}${d.rev ? ` <span>${esc(ui.reversedWord)}</span>` : ""}` : ""; // the button already says it to screen readers
   }
 
   let flying = 0;
@@ -599,7 +600,7 @@
   function notYet(i, first) {
     move(places[i].firstChild, [{ transform: "none" }, { transform: "scale(.97)", offset: 0.4 }, { transform: "none" }], { duration: 320, easing: "ease-out" });
     move(places[first].firstChild, [{ transform: "none" }, { transform: "translateY(-3px) scale(1.025)", offset: 0.4 }, { transform: "none" }], { duration: 850, delay: 120, easing: "ease-in-out", composite: "add" }); // on top of its breathing
-    say(`The ${layout.places[first]} comes first.`);
+    say(layout.first[first]);
   }
   async function turnOver(i) {
     if (stage() !== "read" || busy) return;
@@ -630,7 +631,7 @@
   const capital = s => s[0].toUpperCase() + s.slice(1);
   function page(i) {
     const d = drawn[i], c = Deck.cards[d.id];
-    const upright = ["Upright", c.e, c.u, c.up], reversed = ["Reversed", c.er, c.r, capital(c.rev.replace(/^Reversed, /, ""))];
+    const upright = [ui.upright, c.e, c.u, c.up], reversed = [ui.reversed, c.er, c.r, c.rev];
     const [[, essence, words, meaning], [otherName, , otherWords, otherMeaning]] = d.rev ? [reversed, upright] : [upright, reversed];
     const part = ([mark, name, adds]) => `<div><i aria-hidden="true">${mark[0] === "#" ? `<svg><use href="${mark}"/></svg>` : mark}</i><dt>${esc(name)}</dt><dd>${esc(adds)}</dd></div>`;
     reading.innerHTML = `
@@ -639,27 +640,27 @@
       <p class="meaning">${esc(meaning)}</p>
       <p class="words">${esc(capital(words))}</p>
       <section class="group">
-        <div class="head"><h4>How the card is built</h4> <button class="closer" data-explain type="button" aria-haspopup="dialog">What are these?</button></div>
-        <dl class="parts">${c.parts.map(part).join("")}${d.rev ? part(["#turned", "Reversed", c.change]).replace("<div>", '<div class="turned">') : ""}</dl>
+        <div class="head"><h4>${esc(ui.built)}</h4> <button class="closer" data-explain type="button" aria-haspopup="dialog">${esc(ui.whatAreThese)}</button></div>
+        <dl class="parts">${c.parts.map(part).join("")}${d.rev ? part(["#turned", ui.reversed, c.change]).replace("<div>", '<div class="turned">') : ""}</dl>
         <p class="sum">${esc(d.rev ? c.rsum : c.sum)}</p>
-        ${c.about.map(([name, text]) => `<p><b>${name}</b> ${esc(text)}</p>`).join("\n        ")}
-        <p><b>The picture.</b> ${esc(c.pic)}</p>
-        <p class="other"><b>${otherName}, it would be:</b> ${esc(otherWords)}. ${esc(otherMeaning)}</p>
+        ${c.about.map(({ kind, text }) => `<p><b>${esc(LOCALE.deck.headings[kind])}</b> ${esc(text)}</p>`).join("\n        ")}
+        <p><b>${esc(ui.picture)}</b> ${esc(c.pic)}</p>
+        <p class="other"><b>${esc(format(ui.otherWay, { way: otherName }))}</b> ${esc(otherWords)}. ${esc(otherMeaning)}</p>
       </section>
       <section class="group">
-        <h4>In life</h4>
-        <p><b>Love.</b> ${esc(c.love)}</p>
-        <p><b>Work and money.</b> ${esc(c.work)}</p>
-        <p><b>Yourself.</b> ${esc(c.self)}</p>
+        <h4>${esc(ui.inLife)}</h4>
+        <p><b>${esc(ui.love)}</b> ${esc(c.love)}</p>
+        <p><b>${esc(ui.work)}</b> ${esc(c.work)}</p>
+        <p><b>${esc(ui.self)}</b> ${esc(c.self)}</p>
       </section>
       <section class="group">
-        <h4>In your reading</h4>
-        <p>${layout.look[i].replace(/^[^,]+,/, "<b>$&</b>")}</p>
+        <h4>${esc(ui.inReading)}</h4>
+        <p><b>${esc(layout.look[i][0])}</b>${esc(layout.look[i][1])}</p>
         <ul class="ways">${(d.rev ? c.rways : c.ways).map(w => `<li>${esc(capital(w))}.</li>`).join("")}</ul>
-        <p class="other">If none of these is yours, what came to mind first?</p>
+        <p class="other">${esc(ui.noneOfThese)}</p>
         <p class="ask">${esc(c.ask)}</p>
       </section>
-      <button class="closer" data-look type="button">Look closer at the card</button>`;
+      <button class="closer" data-look type="button">${esc(ui.lookCloser)}</button>`;
     reading.querySelector("[data-look]").addEventListener("click", look);
     reading.querySelector("[data-explain]").addEventListener("click", () => { explained.showModal(); explained.scrollTop = 0; });
     body.style.setProperty("--glow", GLOW[c.suit]);
@@ -692,7 +693,7 @@
   let named = new Set(), breath = 0;
 
   function ask() {
-    const mine = told = { text: "", done: false, error: "" };
+    const mine = told = { text: "", done: false, error: null };
     said = 0;
     voice = new AbortController();
     Claude.read(layout, drawn.map(d => ({ card: Deck.cards[d.id], reversed: d.rev })), {
@@ -704,15 +705,15 @@
       mine.done = true;
       offer();
       save();
-    }, e => { if (mine === told) { mine.error = e.message; offer(); } });
+    }, e => { if (mine === told) { mine.error = e; offer(); } });
     offer();
   }
 
   function spread() {
     body.style.removeProperty("--glow");
     reading.innerHTML = `
-      <h3>The three together</h3>
-      <p class="line">As read by the Teller</p>
+      <h3>${esc(ui.together)}</h3>
+      <p class="line">${esc(ui.asRead)}</p>
       <div class="told"></div>
       <p class="aside" role="status"></p>`;
     named = new Set();
@@ -721,17 +722,18 @@
     while (said < upTo && utter(false));
     aside();
   }
+  const wrong = e => (typeof e === "string" ? e : format(ui.errors[e.code], e)); // a tab left open since before the codes may still hold a sentence
   function aside() {
     const el = reading.querySelector(".aside");
     const waiting = !told.error && !said, finished = told.done && said >= told.text.length;
     body.toggleAttribute("data-waiting", waiting);
-    const text = told.error || (waiting ? "The Teller is looking at your cards." : finished ? "Tap a card to return to its page." : "");
+    const text = told.error ? wrong(told.error) : waiting ? ui.looking : finished ? ui.tapToReturn : "";
     if (el.dataset.text === text) return;
     el.dataset.text = text;
     el.textContent = text;
     if (told.error) {
       const again = document.createElement("button");
-      again.type = "button"; again.className = "closer"; again.textContent = "Ask again";
+      again.type = "button"; again.className = "closer"; again.textContent = ui.askAgain;
       again.addEventListener("click", () => { ask(); read("all"); });
       el.append(" ", again);
     }
@@ -740,7 +742,7 @@
 
   /* Puts the next word on the page and returns how long to pause after it, or 0 if there is none yet.
      A card's name counts as one word, so a little text is kept in hand until the end arrives. */
-  const quoted = s => s.replace(/^"/, "“").replace(/"/g, "”").replace(/^'/, "‘").replace(/'/g, "’"); // one word
+  const quoted = s => s.replace(/^"/, ui.quotes[0]).replace(/"/g, ui.quotes[1]).replace(/^'/, ui.quotes[2]).replace(/'/g, ui.quotes[3]); // one word
   function utter(alive = true) {
     const gap = told.text.slice(said).match(/^\s*/)[0], rest = told.text.slice(said + gap.length);
     if (!rest || (rest.length < 28 && !told.done && !told.error && alive)) return 0;
@@ -750,12 +752,12 @@
       if (!box.firstChild) p.className = "essence";
       box.append(p);
     } else box.lastChild.append(" ");
-    const name = drawn.map(d => Deck.cards[d.id].t).find(t => !named.has(t)
-      && (rest.startsWith(t) || rest.startsWith(t.replace(/^The /, "the "))) && !/\w/.test(rest[t.length] || ""));
+    const spoken = c => [c.t, ...c.aliases].find(t => rest.startsWith(t) && !/[\p{L}\p{N}]/u.test(rest[t.length] || ""));
+    const card = drawn.map(d => Deck.cards[d.id]).find(c => !named.has(c.id) && spoken(c)), name = card && spoken(card);
     const word = name ? rest.slice(0, name.length) + rest.slice(name.length).match(/^\S*/)[0] : rest.match(/^\S+/)[0];
     const el = document.createElement("span");
     if (name) {
-      named.add(name);
+      named.add(card.id);
       const b = document.createElement("b");
       b.textContent = word.slice(0, name.length);
       el.append(b, quoted(word.slice(name.length)));
@@ -792,17 +794,17 @@
   }
   /* The whole reading as plain text: each card with its meaning and its question, then the Teller's story if there is one. */
   function written() {
-    const date = new Date(began), part = opts => date.toLocaleString("en-GB", opts);
+    const date = new Date(began), part = opts => date.toLocaleString(ui.dateLocale, opts);
     const story = told?.done && told.text.trim().split(/\s*\n\s*/).map(p => p.split(/ +/).map(quoted).join(" ")).join("\n\n");
     const cards = drawn.map((d, i) => {
       const c = Deck.cards[d.id];
-      const [essence, meaning] = d.rev ? [c.er, capital(c.rev.replace(/^Reversed, /, ""))] : [c.e, c.up];
+      const [essence, meaning] = d.rev ? [c.er, c.rev] : [c.e, c.up];
       return [`${layout.places[i]}: ${nameOf(d)}`, essence, meaning, c.ask].join("\n").replace(/'/g, "’");
     });
     return [
-      `${titled(layout)}\nA tarot reading, ${part({ day: "numeric", month: "long", year: "numeric" })}, ${part({ hour: "2-digit", minute: "2-digit" })}`,
+      `${titled(layout)}\n${format(ui.shareLead, { date: part({ day: "numeric", month: "long", year: "numeric" }), time: part({ hour: "2-digit", minute: "2-digit" }) })}`,
       ...cards,
-      ...(story ? [`The three together, as read by the Teller\n\n${story}`] : []),
+      ...(story ? [`${ui.shareTeller}\n\n${story}`] : []),
       location.href.split(/[?#]/)[0]
     ].join("\n\n");
   }
@@ -817,8 +819,8 @@
         catch (e) { if (e.name === "AbortError") return; } // closed without choosing anyone
       }
       await navigator.clipboard.writeText(text);
-      tell("The reading is copied, ready to paste.");
-    } catch { tell("This browser would not share or copy the reading."); }
+      tell(ui.copied);
+    } catch { tell(ui.shareFailed); }
     finally { sharing = false; }
   }
   function tell(text) {
@@ -884,11 +886,11 @@
 
   /* ---------- settings ---------- */
   const sheet = $("#sheet"), soundBtn = $("#sound"), revBtn = $("#reversals"), keyBox = $("#key"), keyState = $("#key-state"), forget = $("#forget"), modelBox = $("#model"), heard = $("#heard");
-  modelBox.append(...Claude.MODELS.map(m => new Option(`${m.name}, ${m.note}`, m.id)));
+  modelBox.append(...Claude.MODELS.map(m => new Option(`${m.name}, ${ui.modelNotes[m.note]}`, m.id)));
   const showSettings = () => {
     for (const [btn, on] of [[soundBtn, Sound.on], [revBtn, reversals]]) {
       btn.setAttribute("aria-checked", on);
-      btn.querySelector(".state").textContent = on ? "on" : "off";
+      btn.querySelector(".state").textContent = on ? ui.on : ui.off;
     }
     $("#try").hidden = !Sound.on;
     forget.hidden = $("#model-row").hidden = !Claude.ready;
@@ -913,7 +915,7 @@
   });
   sheet.addEventListener("close", prompt);
   soundBtn.addEventListener("click", () => { Sound.toggle(); heard.textContent = ""; showSettings(); });
-  $("#test").addEventListener("click", async () => { heard.textContent = ""; heard.textContent = await Sound.test(); });
+  $("#test").addEventListener("click", async () => { heard.textContent = ""; heard.textContent = ui.soundTest[await Sound.test()]; });
   revBtn.addEventListener("click", () => {
     reversals = !reversals;
     try { localStorage.setItem("tarot-reversals", reversals ? "on" : "off"); } catch {}
@@ -922,10 +924,10 @@
   let checking;
   function checkKey() {
     clearTimeout(checking);
-    keyState.textContent = Claude.ready ? "Checking the key…" : "";
+    keyState.textContent = Claude.ready ? ui.checking : "";
     if (Claude.ready) checking = setTimeout(async () => {
-      const asked = Claude.key + Claude.model, wrong = await Claude.check();
-      if (asked === Claude.key + Claude.model) keyState.textContent = wrong || "The Teller is ready.";
+      const asked = Claude.key + Claude.model, fault = await Claude.check();
+      if (asked === Claude.key + Claude.model) keyState.textContent = fault ? wrong(fault) : ui.ready;
     }, 500);
   }
   keyBox.addEventListener("input", () => { Claude.setKey(keyBox.value); showSettings(); checkKey(); });
@@ -935,7 +937,7 @@
     clearTimeout(checking);
     Claude.setKey(keyBox.value = "");
     showSettings();
-    keyState.textContent = "The key is gone from this browser.";
+    keyState.textContent = ui.keyGone;
     keyBox.focus();
   });
   for (const type of ["pointerdown", "pointerup", "touchend", "keydown"]) addEventListener(type, () => Sound.unlock(), { capture: true, passive: true });

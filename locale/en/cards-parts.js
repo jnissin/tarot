@@ -171,29 +171,3 @@ window.PARTS = {
       "never satisfied", "The garden has grown over everything, and still it must grow."]
   ]
 };
-
-/* Where each Major card stands, 0 to XXI. The rows of seven are described in deck.js. */
-window.STANDS = [
-  "Zero stands outside the count. The Fool belongs to none of the three rows of seven that follow, and walks through them all.",
-  "The Magician comes first: one person, able to act.",
-  "After The Magician has acted, The High Priestess waits and listens.",
-  "With The Empress, things take shape and begin to grow.",
-  "The Empress lets things grow, and The Emperor gives them an order.",
-  "The Hierophant is where a person learns what others believed before them.",
-  "The Hierophant has taught them, and now The Lovers have to choose for themselves.",
-  "The Chariot ends the row, with a person who has found a direction and goes.",
-  "Strength begins the row: the first thing met on the way in is one’s own lion. In many older decks it trades places with Justice.",
-  "The Hermit leaves the noise behind, so that he can hear himself.",
-  "Wheel of Fortune stands near the middle of all twenty-two, where luck can turn either way.",
-  "Justice asks for an honest account before the search goes deeper. In many older decks it trades places with Strength.",
-  "The Hanged Man gives up the struggle, and that makes room for Death.",
-  "Death clears the ground, so that Temperance can mix something new.",
-  "Temperance ends the row, and brings what was found within into balance.",
-  "The Devil opens the row, with the force that is hardest to admit to.",
-  "The Tower breaks what The Devil had tied up, and clears the sky for The Star.",
-  "The Star follows The Tower: once the walls are down, the sky can be seen.",
-  "The Moon stands between The Star and The Sun: hope has been found, and the day has not come yet.",
-  "The Sun comes after the night of The Moon, when things can be seen for what they are.",
-  "Judgement is the last call before The World, when everything so far is looked at again.",
-  "The World is the last of all, and after it comes The Fool again."
-];

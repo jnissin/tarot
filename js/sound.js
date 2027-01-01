@@ -194,14 +194,14 @@ window.Sound = (() => {
     return on;
   }
 
-  /* Rings a bell from Settings. No browser tells a page about the silent switch or the volume,
+  /* Rings a bell from Settings, and resolves to a key of soundTest in locale/.../ui.js. No browser tells a page about the silent switch or the volume,
      so this can only say whether the sound is playing, and what else to look at. */
   async function test() {
     unlock();
     for (let i = 0; i < 20 && !ready(); i++) await new Promise(r => setTimeout(r, 50));
-    if (!ready()) return "The browser held it back. Tap again.";
+    if (!ready()) return "blocked";
     bell(1, false);
-    return matchMedia("(pointer: coarse)").matches ? "Can’t hear it? Turn off silent mode and turn up the volume." : "Can’t hear it? Turn up the volume.";
+    return matchMedia("(pointer: coarse)").matches ? "touch" : "pointer";
   }
 
   document.addEventListener("visibilitychange", () => {

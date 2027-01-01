@@ -1,9 +1,10 @@
 /* The Teller: Claude's reading of the three cards together.
-   brief() says who the Teller is and how to read a spread; notes() says what is on the table. */
+   brief() says who the Teller is and how to read a spread; notes() says what is on the table.
+   The instructions are in English in every language. The cards and the places are in the language of the page. */
 window.Claude = (() => {
-  /* The models offered in Settings. The first is used until another is chosen. */
+  /* The models offered in Settings. The first is used until another is chosen. note: a key of modelNotes in locale/.../ui.js. */
   const MODELS = [
-    { id: "claude-opus-5-6", name: "Opus 5.6", note: "the usual" },
+    { id: "claude-opus-5-6", name: "Opus 5.6", note: "usual" },
     { id: "claude-sonnet-5-6", name: "Sonnet 5.6", note: "cheaper" },
     { id: "claude-haiku-5-5", name: "Haiku 5.5", note: "cheapest", noFallback: true }
   ];
@@ -27,6 +28,7 @@ window.Claude = (() => {
     try { localStorage.setItem(CHOICE, model.id); } catch {}
   }
 
+  const LANGUAGE = { en: "English" }[Lang.lang]; // what the Teller answers in
   const brief = layout => `You are the Teller. You read tarot for friends around a table. One of them has shuffled the deck, drawn three cards and turned them over: ${layout.places.join(", ")}. ${layout.asked} They have already read what each card means on its own. They come to you for what the three say together.
 
 A good reading:
@@ -41,11 +43,10 @@ A good reading:
 
 Speak to them directly, as someone who has read cards for many years and has nothing to prove: warm, perceptive, a little dry. Your language has literary grace, but it is understood the first time it is heard aloud, and an image is there to make the meaning clearer. Tell more than you ask. The date and the hour are given in case they add something. A reading usually spans weeks or months. Around New Year's it spans the past year and the year ahead, because that is how people naturally think at that time, and it reflects a little on both.
 
-Open with the theme itself, as one short sentence that could stand as the title of this reading and makes no claim about the person. Put it on a line of its own, followed by an empty line. Then write four to six paragraphs, 300 to 360 words in all. Mention each card by its exact title. Write plain text only, without headings, lists or other formatting.`;
+Open with the theme itself, as one short sentence that could stand as the title of this reading and makes no claim about the person. Put it on a line of its own, followed by an empty line. Then write four to six paragraphs, 300 to 360 words in all. Mention each card by its exact title. Write plain text only, without headings, lists or other formatting. Write the reading in ${LANGUAGE}.`;
 
-  const COURT = ["Page", "Knight", "Queen", "King"];
-  const NUMBER = { Ace: 1, Two: 2, Three: 3, Four: 4, Five: 5, Six: 6, Seven: 7, Eight: 8, Nine: 9, Ten: 10 };
-  const rankOf = c => (c.suit === "major" ? "" : c.t.split(" ")[0]);
+  const SUIT = { wands: "Wands", cups: "Cups", swords: "Swords", pentacles: "Pentacles" };
+  const ABOUT = { arcana: "The arcana", number: "The number", rank: "The rank", suit: "The suit" };
   const list = a => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
   /* What the three cards have in common, counted here so that Claude does not have to. */
@@ -58,16 +59,16 @@ Open with the theme itself, as one short sentence that could stand as the title 
       : "All three cards are Minor Arcana.");
 
     const bySuit = {};
-    cards.filter(c => c.suit !== "major").forEach(c => (bySuit[c.t.split(" of ")[1]] ||= []).push(c.t));
+    cards.filter(c => c.suit !== "major").forEach(c => (bySuit[SUIT[c.suit]] ||= []).push(c.t));
     for (const [suit, names] of Object.entries(bySuit)) if (names.length > 1) out.push(`${names.length === 3 ? "All three cards" : list(names)} are ${suit}.`);
 
-    const ranks = cards.map(rankOf);
+    const ranks = cards.map(c => c.rank); // 1 to 14, null for a Major card
     const same = ranks.filter((r, i) => r && ranks.indexOf(r) !== i)[0];
-    if (same) out.push(`Same rank: ${list(cards.filter(c => rankOf(c) === same).map(c => c.t))}.`);
-    const courts = cards.filter(c => COURT.includes(rankOf(c)));
+    if (same) out.push(`Same rank: ${list(cards.filter(c => c.rank === same).map(c => c.t))}.`);
+    const courts = cards.filter(c => c.rank > 10);
     if (courts.length) out.push(`Court cards: ${list(courts.map(c => c.t))}.`);
-    const n = ranks.map(r => NUMBER[r]);
-    if (n.every(Boolean) && n[0] !== n[1]) {
+    const n = ranks;
+    if (n.every(r => r && r <= 10) && n[0] !== n[1]) {
       if (n[0] < n[1] && n[1] < n[2]) out.push(`The numbers rise from ${layout.places[0]} to ${layout.places[2]}.`);
       if (n[0] > n[1] && n[1] > n[2]) out.push(`The numbers fall from ${layout.places[0]} to ${layout.places[2]}.`);
     }
@@ -90,7 +91,7 @@ Open with the theme itself, as one short sentence that could stand as the title 
 Title: ${c.t}
 Drawn: ${reversed ? "reversed" : "upright"}
 Theme: ${c.theme}
-${c.about.map(([name, text]) => `${name.slice(0, -1)}: ${text}`).join("\n")}
+${c.about.map(({ kind, text }) => `${ABOUT[kind]}: ${text}`).join("\n")}
 In a line, as drawn: ${reversed ? c.er : c.e}
 Keywords as drawn: ${reversed ? c.r : c.u}
 Meaning as drawn: ${reversed ? c.rev : c.up}
@@ -122,37 +123,39 @@ What do these three say together?`;
       const s = document.createElement("script");
       s.src = "js/vendor/anthropic-sdk.js";
       s.onload = () => resolve(window.AnthropicSDK.Anthropic);
-      s.onerror = () => { sdk = null; reject(new Error("The file js/vendor/anthropic-sdk.js could not be loaded.")); };
+      s.onerror = () => { sdk = null; reject({ code: "load" }); };
       document.head.append(s);
     });
   }
 
+  /* What went wrong, as { code, detail }. code: a key of errors in locale/.../ui.js. detail: words from outside, if there are any. */
   function explain(Anthropic, e) {
+    if (!(e instanceof Error)) return e; // already explained
     if (Anthropic) {
-      if (e instanceof Anthropic.AuthenticationError) return "The key was not accepted. Check it in Settings.";
-      if (e instanceof Anthropic.NotFoundError || e instanceof Anthropic.PermissionDeniedError) return "This key cannot use the chosen model.";
-      if (e instanceof Anthropic.RateLimitError) return "The Teller has been asked too often just now. Allow a minute.";
-      if (e instanceof Anthropic.APIConnectionError) return "The Teller could not be reached. Is there a connection?";
-      if (e instanceof Anthropic.InternalServerError) return "The Teller is busy at another table. Try again shortly.";
-      if (e instanceof Anthropic.APIError) return `The Teller could not answer. ${e.error?.error?.message || e.message}`;
+      if (e instanceof Anthropic.AuthenticationError) return { code: "read-auth" };
+      if (e instanceof Anthropic.NotFoundError || e instanceof Anthropic.PermissionDeniedError) return { code: "model" };
+      if (e instanceof Anthropic.RateLimitError) return { code: "rate" };
+      if (e instanceof Anthropic.APIConnectionError) return { code: "network" };
+      if (e instanceof Anthropic.InternalServerError) return { code: "busy" };
+      if (e instanceof Anthropic.APIError) return { code: "api", detail: e.error?.error?.message || e.message };
     }
-    return e.message;
+    return { code: "unknown", detail: e.message };
   }
 
-  /* Asks Claude about the chosen model, which costs nothing, to see whether the key works with it. Resolves to "" or what is wrong. */
+  /* Asks Claude about the chosen model, which costs nothing, to see whether the key works with it. Resolves to null, or to what is wrong, as explain() says it. */
   async function check() {
     let Anthropic;
     try {
       Anthropic = await load();
       await new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, maxRetries: 0 }).models.retrieve(model.id);
-      return "";
+      return null;
     } catch (e) {
-      return Anthropic && e instanceof Anthropic.AuthenticationError ? "This key was not accepted." : explain(Anthropic, e);
+      return Anthropic && e instanceof Anthropic.AuthenticationError ? { code: "check-auth" } : explain(Anthropic, e);
     }
   }
 
-  /* Streams the reading into onText. Resolves when it is complete, rejects with a
-     message fit to show, and resolves quietly to false if signal is aborted. */
+  /* Streams the reading into onText. Resolves when it is complete, rejects with what
+     explain() says, and resolves quietly to false if signal is aborted. */
   async function read(layout, spread, { reversals, onText, signal }) {
     let Anthropic;
     try {
@@ -172,13 +175,13 @@ What do these three say together?`;
       stream.on("text", onText);
       const message = await stream.finalMessage();
       const wrote = message.content.some(b => b.type === "text" && b.text.trim());
-      if (message.stop_reason === "refusal" || !wrote) throw new Error("The Teller would rather not read these three.");
-      if (message.stop_reason === "max_tokens") throw new Error("The Teller was interrupted before the end.");
+      if (message.stop_reason === "refusal" || !wrote) throw { code: "refusal" };
+      if (message.stop_reason === "max_tokens") throw { code: "interrupted" };
       return true;
     } catch (e) {
       if (signal.aborted) return false;
       console.error(e);
-      throw new Error(explain(Anthropic, e));
+      throw explain(Anthropic, e);
     }
   }
 
