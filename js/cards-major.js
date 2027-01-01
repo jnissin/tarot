@@ -206,7 +206,7 @@ window.MAJOR = [
  e:"The path is real. The shapes beside it may not be.",
  er:"The fog is lifting, and the wolf is mostly a dog.",
  up:"The Moon lights the way badly. It is the card of dreams, moods, half-truths and fears that grow at night. Things are not quite what they seem, and imagination is working at full strength, for better and for worse.",
- rev:"Reversed, the fog begins to thin. A misunderstanding clears, a fear turns out smaller than its shadow, or something long hidden is finally brought up.",
+ rev:"Reversed, the fog begins to thin, or for a while it thickens. A misunderstanding clears, a fear turns out smaller than its shadow, or someone is still deceiving themselves and half knows it.",
  pic:"A moon with a sleeping face hangs between two towers, shedding drops of light. A dog and a wolf howl up at it while a crayfish crawls out of the pool. A narrow path runs between them all and disappears into the hills.",
  love:"Mixed signals, projection, what one person imagines about the other.",
  work:"Unclear information or figures; strong creative instinct; reasons to wait for daylight.",
