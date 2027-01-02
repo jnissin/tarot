@@ -1,19 +1,38 @@
 /* Which language the page speaks, and its fixed words. English, unless another was chosen in Settings or with ?lang=.
    The words are in locale/. The browser's own language is never asked. */
 window.Lang = (() => {
-  const LOCALES = ["en"], KEY = "tarot-lang"; // the folders in locale/; the first is the default
+  const LOCALES = { en: "English", fi: "Suomi" }; // the folders in locale/, and what each language calls itself
+  const DEFAULT = "en", KEY = "tarot-lang";
+  const known = id => Object.hasOwn(LOCALES, id);
   const url = new URL(location.href), asked = url.searchParams.get("lang");
-  let lang = LOCALES[0];
-  try { if (LOCALES.includes(localStorage.getItem(KEY))) lang = localStorage.getItem(KEY); } catch {}
-  if (LOCALES.includes(asked)) {
-    lang = asked;
-    try { localStorage.setItem(KEY, lang); } catch {}
-  }
-  if (asked !== null && (asked !== lang || lang === LOCALES[0])) { // unknown, or the default, which needs no mark
+  let lang = DEFAULT;
+  const remember = id => { try { localStorage.setItem(KEY, id); } catch {} };
+  try { if (known(localStorage.getItem(KEY))) lang = localStorage.getItem(KEY); } catch {}
+  if (known(asked)) remember(lang = asked);
+  if (asked !== null && (asked !== lang || lang === DEFAULT)) { // unknown, or the default, which needs no mark
     url.searchParams.delete("lang");
     history.replaceState(history.state, "", url);
   }
   document.documentElement.lang = lang;
+  if (lang !== DEFAULT) document.documentElement.classList.add("waiting"); // index.html is in English, and is not shown until fill() has changed it
+
+  /* index.html calls this after the English files and before the rest. What is loaded here takes their place; a missing file leaves the English one. */
+  function load() {
+    if (lang === DEFAULT) return;
+    for (const file of ["ui", "spreads", "deck", "cards-major", "cards-minor-1", "cards-minor-2", "cards-ways", "cards-parts"]) {
+      document.write(`<script src="locale/${lang}/${file}.js"></script>`);
+    }
+  }
+  /* For Settings. The cards on the table are kept through the reload. */
+  function set(id) {
+    remember(id);
+    const to = new URL(location.href);
+    if (id === DEFAULT) to.searchParams.delete("lang"); else to.searchParams.set("lang", id);
+    history.replaceState(history.state, "", to);
+    location.reload();
+  }
+  /* The address to share. */
+  const link = () => location.href.split(/[?#]/)[0] + (lang === DEFAULT ? "" : `?lang=${lang}`);
 
   /* Fills the gaps in a line: format("{place}, face down", { place: "Past" }) */
   const format = (line, values) => line.replace(/\{(\w+)\}/g, (_, name) => values[name] ?? "");
@@ -34,6 +53,7 @@ window.Lang = (() => {
     ["#sound span:first-child", "sound"],
     ["#test", "testSound"],
     ["#reversals span:first-child", "reversals"],
+    ["label[for=language]", "language"],
     ["label[for=key]", "teller"],
     ["#key-help", "keyHelp"],
     ["label[for=model]", "model"],
@@ -65,6 +85,7 @@ window.Lang = (() => {
   }
   /* Only the text changes, so links, footnotes, bold and italics stay. app.js calls this first. */
   function fill() {
+    document.documentElement.classList.remove("waiting");
     for (const [selector, key] of TEXT) {
       const els = [...document.querySelectorAll(selector)], rows = [LOCALE.ui[key]].flat();
       if (els.length !== rows.length) console.error(`locale/${lang}/ui.js: "${key}" has ${rows.length} entries for ${els.length} places`);
@@ -79,5 +100,5 @@ window.Lang = (() => {
     }
   }
 
-  return { lang, format, fill };
+  return { LOCALES, lang, load, set, link, format, fill };
 })();

@@ -62,6 +62,7 @@ LOCALE.ui = {
   sound: "Sound",
   testSound: "Test the sound",
   reversals: "Reversed cards",
+  language: "Language",
   teller: "The Teller",
   keyHelp: "With a Claude API key, the Teller can read your three cards together. The key is kept in this browser and sent only to Claude.",
   pasteKey: "Paste a key",

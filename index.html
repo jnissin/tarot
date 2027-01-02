@@ -7,6 +7,7 @@
 <meta name="description" content="A three-card tarot reading to share with friends.">
 <meta name="theme-color" content="#0a0908">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='8' y='3' width='16' height='26' rx='2.5' fill='%2311100d' stroke='%23b8935a' stroke-width='2'/%3E%3Cpath d='M16 10l4 6-4 6-4-6z' fill='%23b8935a'/%3E%3C/svg%3E">
+<script src="js/lang.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,400;1,500&family=IM+Fell+DW+Pica:ital@1&display=swap">
@@ -114,6 +115,7 @@
   <button class="option" id="sound" type="button" role="switch"><span>Sound</span> <span class="state"></span></button>
   <div class="try" id="try"><button class="quiet" id="test" type="button">Test the sound</button> <span id="heard" role="status"></span></div>
   <button class="option" id="reversals" type="button" role="switch"><span>Reversed cards</span> <span class="state"></span></button>
+  <div class="option"><label for="language">Language</label> <select id="language"></select></div>
   <div class="teller">
     <label for="key">The Teller</label>
     <p id="key-help">With a Claude API key, the Teller can read your three cards together. The key is kept in this browser and sent only to Claude.</p>
@@ -146,7 +148,7 @@
 <script src="locale/en/cards-minor-2.js"></script>
 <script src="locale/en/cards-ways.js"></script>
 <script src="locale/en/cards-parts.js"></script>
-<script src="js/lang.js"></script>
+<script>Lang.load()</script>
 <script src="js/deck.js"></script>
 <script src="js/spreads.js"></script>
 <script src="js/sound.js"></script>

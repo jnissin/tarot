@@ -10,10 +10,14 @@
   --text: "EB Garamond", "Hoefler Text", "Baskerville", "Palatino Linotype", Palatino, Georgia, serif;
   --ratio: 1.7567;
   --ease: cubic-bezier(.22, .8, .24, 1);
+  --names: 10.6;                   /* how wide the three names of a spread are together, in em */
+  --when: 1.35rem;
   --cw: min(27vw, 19svh, 220px);   /* card width on the table */
   --fw: clamp(74px, 14.5svh, 150px); /* card width in the fan */
   font-size: clamp(17px, .55vw + 11.5px, 24px);
 }
+html[lang="fi"] { --names: 14.8; --when: min(1.35rem, 6.6vw); } /* its names are longer */
+.waiting body { visibility: hidden; }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--ink); -webkit-text-size-adjust: 100%; }
 body {
@@ -68,13 +72,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .slot { min-width: var(--cw); }
 .when {
   width: max-content; margin-inline: auto;
-  font: italic 400 1.35rem/1.5 var(--display);
+  font: italic 400 var(--when)/1.5 var(--display);
   color: var(--faded); transition: color .6s;
 }
 .slot.now .when { color: var(--paper); }
 [data-stage="deck"] .spread { padding-top: clamp(.5rem, 9svh, 8rem); gap: clamp(1rem, 5vw, 5rem); }
 [data-stage="deck"] .slot { min-width: 0; }
-[data-stage="deck"] .when { font-size: min(clamp(2.1rem, 7.6vw, 6rem), (100vw - 2rem) / 10.6); line-height: 1.15; color: var(--paper); }
+[data-stage="deck"] .when { font-size: min(clamp(2.1rem, 7.6vw, 6rem), (100vw - 2rem) / var(--names)); line-height: 1.15; color: var(--paper); }
 
 /* The other spread, one tap away until the shuffle begins */
 #other { font-size: 1.05rem; padding-inline: .8rem; text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: .3em; }

@@ -50,7 +50,7 @@
   function save() {
     try {
       if (stage() === "deck") sessionStorage.removeItem(KEY);
-      else sessionStorage.setItem(KEY, JSON.stringify({ spread: layout.id, order, drawn, open, began, told: kept() }));
+      else sessionStorage.setItem(KEY, JSON.stringify({ lang: Lang.lang, spread: layout.id, order, drawn, open, began, told: kept() }));
     } catch {}
   }
   /* What the Teller has said so far. If the page is lost before the end, the beginning is still there. */
@@ -63,6 +63,7 @@
       if (!s || s.order.length !== Deck.cards.length) return false;
       ({ order, drawn, open, began = Date.now(), told = null } = s);
       layout = byId(s.spread);
+      if ((s.lang || "en") !== Lang.lang) told = null; // the cards change language, a story cannot
       if (told) said = told.text.length;
       else if (open === "all") open = 2;
       return true;
@@ -805,7 +806,7 @@
       `${titled(layout)}\n${format(ui.shareLead, { date: part({ day: "numeric", month: "long", year: "numeric" }), time: part({ hour: "2-digit", minute: "2-digit" }) })}`,
       ...cards,
       ...(story ? [`${ui.shareTeller}\n\n${story}`] : []),
-      location.href.split(/[?#]/)[0]
+      Lang.link()
     ].join("\n\n");
   }
   let sharing = false, fading;
@@ -885,7 +886,10 @@
   next.addEventListener("click", reset);
 
   /* ---------- settings ---------- */
-  const sheet = $("#sheet"), soundBtn = $("#sound"), revBtn = $("#reversals"), keyBox = $("#key"), keyState = $("#key-state"), forget = $("#forget"), modelBox = $("#model"), heard = $("#heard");
+  const sheet = $("#sheet"), soundBtn = $("#sound"), revBtn = $("#reversals"), keyBox = $("#key"), keyState = $("#key-state"), forget = $("#forget"), modelBox = $("#model"), heard = $("#heard"), langBox = $("#language");
+  langBox.append(...Object.entries(Lang.LOCALES).map(([id, name]) => new Option(name, id)));
+  langBox.value = Lang.lang;
+  langBox.addEventListener("change", () => Lang.set(langBox.value));
   modelBox.append(...Claude.MODELS.map(m => new Option(`${m.name}, ${ui.modelNotes[m.note]}`, m.id)));
   const showSettings = () => {
     for (const [btn, on] of [[soundBtn, Sound.on], [revBtn, reversals]]) {

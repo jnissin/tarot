@@ -28,7 +28,14 @@ window.Claude = (() => {
     try { localStorage.setItem(CHOICE, model.id); } catch {}
   }
 
-  const LANGUAGE = { en: "English" }[Lang.lang]; // what the Teller answers in
+  /* What the Teller answers in. */
+  const { language, style = "" } = {
+    en: { language: "English" },
+    fi: {
+      language: "Finnish",
+      style: " Write natural, idiomatic standard Finnish, thought in Finnish and not translated from English. Say \"sinä\", mostly through the verb ending alone. Inflect the card titles as the sentence needs, and keep their capital first letter: \"Narrin\", \"Sauvojen kympissä\"."
+    }
+  }[Lang.lang];
   const brief = layout => `You are the Teller. You read tarot for friends around a table. One of them has shuffled the deck, drawn three cards and turned them over: ${layout.places.join(", ")}. ${layout.asked} They have already read what each card means on its own. They come to you for what the three say together.
 
 A good reading:
@@ -43,9 +50,8 @@ A good reading:
 
 Speak to them directly, as someone who has read cards for many years and has nothing to prove: warm, perceptive, a little dry. Your language has literary grace, but it is understood the first time it is heard aloud, and an image is there to make the meaning clearer. Tell more than you ask. The date and the hour are given in case they add something. A reading usually spans weeks or months. Around New Year's it spans the past year and the year ahead, because that is how people naturally think at that time, and it reflects a little on both.
 
-Open with the theme itself, as one short sentence that could stand as the title of this reading and makes no claim about the person. Put it on a line of its own, followed by an empty line. Then write four to six paragraphs, 300 to 360 words in all. Mention each card by its exact title. Write plain text only, without headings, lists or other formatting. Write the reading in ${LANGUAGE}.`;
+Open with the theme itself, as one short sentence that could stand as the title of this reading and makes no claim about the person. Put it on a line of its own, followed by an empty line. Then write four to six paragraphs, 300 to 360 words in all. Mention each card by its exact title. Write plain text only, without headings, lists or other formatting. Write the reading in ${language}.${style}`;
 
-  const SUIT = { wands: "Wands", cups: "Cups", swords: "Swords", pentacles: "Pentacles" };
   const ABOUT = { arcana: "The arcana", number: "The number", rank: "The rank", suit: "The suit" };
   const list = a => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
@@ -59,7 +65,7 @@ Open with the theme itself, as one short sentence that could stand as the title 
       : "All three cards are Minor Arcana.");
 
     const bySuit = {};
-    cards.filter(c => c.suit !== "major").forEach(c => (bySuit[SUIT[c.suit]] ||= []).push(c.t));
+    cards.filter(c => c.suit !== "major").forEach(c => (bySuit[LOCALE.deck.suits[c.suit].name] ||= []).push(c.t));
     for (const [suit, names] of Object.entries(bySuit)) if (names.length > 1) out.push(`${names.length === 3 ? "All three cards" : list(names)} are ${suit}.`);
 
     const ranks = cards.map(c => c.rank); // 1 to 14, null for a Major card
