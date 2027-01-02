@@ -5,7 +5,7 @@ LOCALE.ui = {
   description: "Kolmen kortin tarotlevitys, jonka voi jakaa ystäville.",
   heading: "Kolmen kortin tarotlevitys",
   restart: "Aloita alusta",
-  share: "Jaa levitys",
+  share: "Jaa tulkinta",
   history: "Tarotin lyhyt historia",
   historyTip: "Lyhyt historia",
   settings: "Asetukset",
@@ -22,7 +22,7 @@ LOCALE.ui = {
   explained: [
     "Jokainen osa kertoo jotain omaa, ja yhdessä niistä syntyy kortin merkitys.",
     ["Katso myös kolmea korttia yhdessä.", " Toistuuko jokin? Kaksi saman maan korttia kertoo samasta elämänalueesta, ja monta suuren arkanan korttia viittaa johonkin isompaan."],
-    "Nämä eivät ole sääntöjä. Jokainen lukee kortteja omalla tavallaan, niin sinäkin."
+    "Nämä eivät ole sääntöjä. Jokainen lukee kortteja omalla tavallaan, ja niin saat sinäkin. Kortit eivät ennusta, vaan antavat ajattelemisen aihetta."
   ],
   explainedParts: [
     ["Arkana.", " Kuinka isosta asiasta on kyse. Suuren arkanan kortit kertovat elämän isoista käänteistä, pienen arkanan kortit arjesta niiden välissä."],
@@ -30,22 +30,22 @@ LOCALE.ui = {
     ["Arvo.", " Kuka toimii ja miten: lähetti on utelias, ritari tavoittelee, kuningatar ymmärtää ja kuningas johtaa."],
     ["Maa.", " Mistä elämänalueesta on kyse. Sauvat kertovat tarmosta (tuli), maljat tunteista (vesi), miekat ajatuksista ja totuudesta (ilma) ja lantit käytännön asioista (maa)."],
     ["Kuva.", " Mikä tässä kortissa on omaa. Aloita siitä, mitä huomaat ensimmäisenä."],
-    ["Käänteisenä.", " Sama kortti, mutta jokin on muuttunut: se on estynyt, liioiteltu, kääntynyt sisäänpäin tai jo hellittämässä."]
+    ["Käänteisenä.", " Sama kortti, mutta jokin on muuttunut: se on jumissa, liioiteltu, kääntynyt sisäänpäin tai jo hellittämässä."]
   ],
 
   chronicleTitle: "Lyhyt historia",
   chronicle: [
     "Tarot oli alun perin korttipeli. Vasta myöhemmin samoja 78 korttia alettiin käyttää näin: pöydälle nostetaan muutama kortti, jokainen omalle paikalleen, ja niiden avulla katsotaan omaa elämää.",
     "Alussa oli peli",
-    ["1440-luvulla Pohjois-Italian hoveissa tavalliseen korttipakkaan lisättiin 21 maalattua valttia ja Narri. Uusilla korteilla otettiin tikkejä, ja pöytään istuttiin voittamaan.", " Kuvat olivat jo silloin tuttuja: kulkija, pyörä, salaman iskemä torni, tähti veden yllä. Pitkään muuta ei kaivattu. Peli levisi maasta toiseen, mutta korteilla vain pelattiin."],
+    ["1440-lukuun mennessä Pohjois-Italian hoveissa oli alettu lisätä tavalliseen korttipakkaan 21 maalattua valttia ja Narri. Uusilla korteilla otettiin tikkejä, ja pöytään istuttiin voittamaan. Varhaiset pakat eivät olleet keskenään samanlaisia, mutta osa aiheista on pakassa yhä, muun muassa Kuolema, Tähti ja Kohtalonpyörä.", " Pitkään peli riitti sellaisenaan. Se levisi maasta toiseen, mutta korteilla vain pelattiin."],
     "Kun kortit alkoivat puhua",
     ["Muutos alkoi Pariisissa 1780-luvun tienoilla.", " Antoine Court de Gébelin väitti, että kortit ovat muinaisen Egyptin pyhä kirja. Historiantutkijat eivät ole sellaista löytäneet.", " Samoihin aikoihin Etteillana tunnettu ennustaja alkoi antaa korteille merkityksiä. Myöhemmin kuvat yhdistettiin kabbalaan ja magiaan. Kuvat olivat satoja vuosia vanhoja, mutta merkitykset olivat uusia."],
     "Vuonna 1909 ilmestyi Arthur Edward Waiten pakka, jonka kuvitti Pamela Colman Smith. Hän maalasi jokaiseen korttiin oman kohtauksensa, myös numerokortteihin. Tällä sivulla käytetään niitä kuvia. Voit aloittaa siitä, mitä huomaat ensimmäisenä.",
     "Kolme korttia",
-    ["Kolmen kortin levitys on sekin myöhempää perua. Vuonna 1889 ranskalainen kirjoittaja Papus käytti kolmea valttia kuvaamaan menneisyyttä, nykyisyyttä ja tulevaisuutta.", " Kolmen kortin rivistä tuli suosittu tapa esittää pieni kysymys ja saada vastaukseksi tarina. Paikat voi nimetä monella tavalla, esimerkiksi Menneisyys, Nykyhetki, Tulevaisuus tai Tilanne, Este, Neuvo. Nimi kertoo, mistä näkökulmasta korttia kannattaa katsoa."],
+    ["Kolmen kortin levitys on sekin myöhempää perua. Vuonna 1889 ranskalainen kirjoittaja Papus käytti osana laajempaa levitystä kolmea valttia kuvaamaan menneisyyttä, nykyisyyttä ja tulevaisuutta.", " Kolmen kortin rivistä tuli suosittu tapa esittää pieni kysymys ja saada vastaukseksi tarina. Paikat voi nimetä monella tavalla, esimerkiksi Menneisyys, Nykyhetki, Tulevaisuus tai Tilanne, Este, Neuvo. Nimi kertoo, mistä näkökulmasta korttia kannattaa katsoa."],
     "Peili itselle",
     "Nykyään moni käyttää kortteja itsetutkiskeluun. Mielessä voi olla jokin tilanne, tunne tai valinta, ja kortteja katsellessa huomaa, mitä ajatuksia kuvat herättävät.",
-    ["Mary K. Greer kirjoitti niille, jotka halusivat lukea kortteja itselleen ja oppia tuntemaan itseään paremmin.", " Kolmen kortin levitys sopii siihen hyvin. Paikat auttavat alkuun, ja loput on sinusta kiinni: mieti, mitä kortit tuovat mieleen, ja jätä sitten kortit pöydälle."],
+    ["Mary K. Greer kirjoitti niille, jotka halusivat lukea kortteja itselleen ja oppia tuntemaan itseään paremmin.", " Kolmen kortin levitys sopii siihen hyvin. Paikat auttavat alkuun, ja itse päätät, mitä mieleen tulleista ajatuksista otat mukaasi."],
     "Lähteet"
   ],
   sources: [
@@ -63,7 +63,7 @@ LOCALE.ui = {
   reversals: "Käänteiset kortit",
   language: "Kieli",
   teller: "Kertoja",
-  keyHelp: "Kun sinulla on Claude API -avain, Kertoja voi tulkita kolme korttiasi yhdessä. Avain tallennetaan vain tähän selaimeen ja lähetetään vain Claudelle.",
+  keyHelp: "Kertoja on Claude-tekoäly. Jos sinulla on Claude API -avain, se voi tulkita kolme korttiasi yhdessä. Avain tallennetaan vain tähän selaimeen ja lähetetään vain Claudelle.",
   pasteKey: "Liitä avain",
   model: "Malli",
   forget: "Poista avain",
@@ -85,11 +85,12 @@ LOCALE.ui = {
   picture: "Kuva.",
   otherWay: "{way} se olisi:",
   inLife: "Elämässä",
+  inLifeReversed: "Elämässä, kummin päin tahansa",
   love: "Rakkaus.",
   work: "Työ ja raha.",
   self: "Sinä itse.",
   inReading: "Levityksessäsi",
-  noneOfThese: "Eikö mikään näistä osunut? Mitä sinulle tuli ensimmäisenä mieleen?",
+  noneOfThese: "Eikö mikään näistä osunut? Luota siihen, mikä tuli ensimmäisenä mieleesi.",
   lookCloser: "Katso korttia läheltä",
 
   /* ---------- the Teller ---------- */
@@ -108,8 +109,8 @@ LOCALE.ui = {
     network: "Kertojaa ei tavoitettu. Onko yhteys kunnossa?",
     busy: "Kertojalla on kiire toisessa pöydässä. Yritä pian uudelleen.",
     api: "Kertoja ei voinut vastata. {detail}",
-    refusal: "Kertoja ei halua tulkita näitä kolmea korttia.",
-    interrupted: "Kertojan tarina katkesi kesken.",
+    refusal: "Kertoja ei saanut tällä kertaa tulkintaa aikaan. Se ei kerro mitään korteistasi.",
+    interrupted: "Kertojan tarina katkesi ennen loppua.",
     "cut-short": "Tarina jäi kesken.",
     unknown: "{detail}"
   },
@@ -117,9 +118,9 @@ LOCALE.ui = {
   /* ---------- sharing ---------- */
   dateLocale: "fi-FI",
   shareLead: "Tarotlevitys {date} klo {time}",
-  shareTeller: "Kaikki kolme yhdessä, Kertojan tulkintana",
-  copied: "Levitys on kopioitu. Voit nyt liittää sen viestiin.",
-  shareFailed: "Selain ei voinut jakaa eikä kopioida levitystä.",
+  shareTeller: "Kaikki kolme yhdessä, Kertojan (Claude-tekoäly) tulkintana",
+  copied: "Tulkinta on kopioitu. Voit nyt liittää sen viestiin.",
+  shareFailed: "Selain ei voinut jakaa eikä kopioida tulkintaa.",
 
   /* ---------- settings ---------- */
   on: "päällä",
@@ -127,7 +128,7 @@ LOCALE.ui = {
   checking: "Avainta tarkistetaan…",
   ready: "Kertoja on valmis.",
   keyGone: "Avain on poistettu tästä selaimesta.",
-  modelNotes: { usual: "tavallinen", cheaper: "halvempi", cheapest: "halvin" },
+  modelNotes: { usual: "oletus", cheaper: "halvempi", cheapest: "halvin" },
   soundTest: {
     blocked: "Selain esti äänen. Napauta uudelleen.",
     touch: "Etkö kuule? Ota äänetön tila pois päältä ja lisää äänenvoimakkuutta.",

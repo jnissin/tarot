@@ -132,19 +132,19 @@ LOCALE.deck = {
     { name: "Five", adds: "upheaval", about: "Five breaks the room that Four had built. Something is lost, fought over or shaken loose, halfway through the suit." },
     { name: "Six", adds: "recovery", about: "After the trouble of Five, Six finds its footing. Help is given, a crossing is made, and the way gets easier." },
     { name: "Seven", adds: "testing", about: "Seven stops to ask whether it is worth it. It tries a person’s nerve, faith and patience." },
-    { name: "Eight", adds: "momentum", about: "Eight is effort that has gathered weight. Things move, or they strain against whatever is holding them." },
+    { name: "Eight", adds: "momentum", about: "Eight is effort that has gathered momentum. Things move, or they strain against whatever is holding them." },
     { name: "Nine", adds: "culmination", about: "Nine is nearly the end, with the suit at its strongest. Every Nine in this deck shows one person, alone with what it has brought." },
     { name: "Ten", adds: "completion", about: "Ten is the end of the count. The suit has gone as far as it can, and after it comes another Ace." },
     { name: "Page", adds: "curiosity", about: "Pages are the youngest at court. They carry news, ask questions, and try things for the first time." },
     { name: "Knight", adds: "pursuit", about: "Knights ride out after what the suit wants, each at his own speed, from a gallop to a standstill." },
-    { name: "Queen", adds: "understanding", about: "Queens hold the suit from within. They have understood it, and they live by it." },
-    { name: "King", adds: "command", about: "Kings hold the suit in the open. They direct it and answer for it, and other people depend on them." }
+    { name: "Queen", adds: "understanding", about: "Queens know the suit from the inside, and they live by it." },
+    { name: "King", adds: "command", about: "Kings lead the suit in public. They answer for it, and other people depend on them." }
   ],
   suits: { // part: the name in the list of parts
     wands: { name: "Wands", part: "Wands, of fire", adds: "drive", about: "Wands belong to fire: drive, passion, work." },
     cups: { name: "Cups", part: "Cups, of water", adds: "feeling", about: "Cups belong to water: feeling, love, intuition." },
     swords: { name: "Swords", part: "Swords, of air", adds: "thought and truth", about: "Swords belong to air: thought, truth, conflict." },
-    pentacles: { name: "Pentacles", part: "Pentacles, of earth", adds: "worldly things", about: "Pentacles belong to earth: body, home, money." }
+    pentacles: { name: "Pentacles", part: "Pentacles, of earth", adds: "practical life", about: "Pentacles belong to earth: body, home, money." }
   },
   picture: "The picture",
   /* The bold words before each paragraph about the card. */

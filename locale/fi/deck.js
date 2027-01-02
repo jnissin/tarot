@@ -179,26 +179,26 @@ LOCALE.deck = {
     minor: { name: "Pieni arkana", adds: "arkielämä" }
   },
   rows: [ // The Fool alone, then three rows of seven
-    { name: "Ulkopuolella", adds: "vapaa aloittamaan", about: "" },
+    { name: "Ulkopuolella", adds: "vapaus aloittaa", about: "" },
     { name: "Ensimmäinen rivi", adds: "elämä maailmassa", about: "Ensimmäinen rivi, Taikurista Vaunuihin, kertoo siitä, miten ihminen löytää paikkansa maailmassa." },
     { name: "Toinen rivi", adds: "sisäinen etsintä", about: "Toinen rivi, Voimasta Kohtuuteen, kääntyy sisäänpäin: kuka minä oikeastaan olen?" },
     { name: "Kolmas rivi", adds: "suuremmat voimat", about: "Kolmas rivi, Paholaisesta Maailmaan, kertoo voimista, jotka ovat ihmistä suurempia." }
   ],
   ranks: [ // Ace to Ten, then Page, Knight, Queen, King
-    { name: "Ässä", adds: "alku", about: "Ässästä kaikki alkaa. Se on maansa siemen, jolle ei ole vielä tapahtunut mitään." },
+    { name: "Ässä", adds: "alku", about: "Ässästä kaikki alkaa. Se on sarjansa siemen, jolle ei ole vielä tapahtunut mitään." },
     { name: "Kakkonen", adds: "tasapaino", about: "Yhden rinnalle on tullut toinen, joten nyt on mistä valita: kumppani, kilpailija tai kaksi vaihtoehtoa." },
     { name: "Kolmonen", adds: "kasvu", about: "Kahdesta syntyy kolmas. Kolmosissa jokin alkaa kasvaa, kun mukaan tulee muitakin." },
     { name: "Nelonen", adds: "vakaus", about: "Neljä seinää tekee huoneen. Nelosissa levätään ja ollaan turvassa, joskus liiankin pitkään." },
-    { name: "Viitonen", adds: "kriisi", about: "Viitonen hajottaa sen, minkä nelonen rakensi. Jotain menetetään, jostain riidellään, tai jokin järkkyy." },
+    { name: "Viitonen", adds: "myllerrys", about: "Viitonen hajottaa sen, minkä nelonen rakensi. Jotain menetetään, jostain riidellään, tai jokin järkkyy." },
     { name: "Kuutonen", adds: "toipuminen", about: "Viitosen jälkeen kuutonen pääsee taas jaloilleen. Joku auttaa, pahin jää taakse, ja matka helpottuu." },
     { name: "Seiska", adds: "koetus", about: "Seiska pysähtyy miettimään, onko tässä järkeä. Nyt kysytään hermoja, uskoa ja kärsivällisyyttä." },
     { name: "Kasi", adds: "liike", about: "Kasissa voimaa on kertynyt, ja jotain tapahtuu. Jos mikään ei liiku, paine vain kasvaa." },
-    { name: "Ysi", adds: "huipentuma", about: "Ysi on jo melkein perillä, ja maa on vahvimmillaan. Tämän pakan yseissä ihminen on aina yksin sen kanssa, mitä matka on tuonut." },
-    { name: "Kymppi", adds: "täyttymys", about: "Kymppi on tien pää. Pidemmälle tässä maassa ei pääse, ja sen jälkeen kaikki alkaa taas ässästä." },
+    { name: "Ysi", adds: "huipentuma", about: "Ysi on jo melkein perillä, ja sarja on vahvimmillaan. Tämän pakan yseissä ihminen on aina yksin sen kanssa, mitä matka on tuonut." },
+    { name: "Kymppi", adds: "täysi mitta", about: "Kymppi on tien pää. Pidemmälle sarja ei jatku, ja sen jälkeen kaikki alkaa taas ässästä." },
     { name: "Lähetti", adds: "uteliaisuus", about: "Lähetit ovat hovin nuorimpia. He tuovat viestejä, kyselevät ja kokeilevat kaikkea ensimmäistä kertaa." },
     { name: "Ritari", adds: "tavoittelu", about: "Ritarit lähtevät hakemaan sitä, mitä haluavat, kukin omaa vauhtiaan: yksi laukkaa, toinen seisoo paikallaan." },
-    { name: "Kuningatar", adds: "ymmärrys", about: "Kuningattaret tuntevat maansa läpikotaisin. He eivät vain ymmärrä sitä, he elävät sitä." },
-    { name: "Kuningas", adds: "johtajuus", about: "Kuninkaat hallitsevat maataan kaikkien nähden. He päättävät ja kantavat vastuun, ja muut luottavat heihin." }
+    { name: "Kuningatar", adds: "ymmärrys", about: "Kuningattaret tuntevat sarjansa läpikotaisin. He eivät vain ymmärrä sitä vaan elävät sen mukaan." },
+    { name: "Kuningas", adds: "johtajuus", about: "Kuninkaat johtavat sarjaansa kaikkien nähden. He päättävät ja kantavat vastuun, ja muut luottavat heihin." }
   ],
   suits: {
     wands: { name: "Sauvat", part: "Sauvat", adds: "tarmo", about: "Sauvojen elementti on tuli: tarmo, intohimo, työ." },

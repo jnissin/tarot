@@ -20,7 +20,7 @@ LOCALE.spreads = {
     look: [
       ["Tilanteesta", " tämä voi kertoa, mistä oikeastaan on kyse tai mikä jää helposti huomaamatta. Ehkä:"],
       ["Esteestä", " tämä voi kertoa, mikä on tiellä. Joskus se on jotain hyvääkin. Ehkä:"],
-      ["Neuvona", " tämä voi kertoa, mihin kannattaa tarttua tai mitä varoa. Ehkä:"]
+      ["Neuvona", " tämä voi olla jotain, mitä kannattaa kokeilla tai varoa. Ehkä:"]
     ],
     choose: ["Valitse kortti tilanteelle.", "Valitse kortti esteelle.", "Valitse kortti neuvolle."],
     chooseSwipe: ["Valitse kortti tilanteelle ja pyyhkäise se ylös.", "Valitse kortti esteelle ja pyyhkäise se ylös.", "Valitse kortti neuvolle ja pyyhkäise se ylös."],

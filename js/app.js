@@ -641,6 +641,13 @@
       <p class="meaning">${esc(meaning)}</p>
       <p class="words">${esc(capital(words))}</p>
       <section class="group">
+        <h4>${esc(ui.inReading)}</h4>
+        <p><b>${esc(layout.look[i][0])}</b>${esc(layout.look[i][1])}</p>
+        <ul class="ways">${(d.rev ? c.rways : c.ways).map(w => `<li>${esc(capital(w))}.</li>`).join("")}</ul>
+        <p class="other">${esc(ui.noneOfThese)}</p>
+        <p class="ask">${esc(c.ask)}</p>
+      </section>
+      <section class="group">
         <div class="head"><h4>${esc(ui.built)}</h4> <button class="closer" data-explain type="button" aria-haspopup="dialog">${esc(ui.whatAreThese)}</button></div>
         <dl class="parts">${c.parts.map(part).join("")}${d.rev ? part(["#turned", ui.reversed, c.change]).replace("<div>", '<div class="turned">') : ""}</dl>
         <p class="sum">${esc(d.rev ? c.rsum : c.sum)}</p>
@@ -649,17 +656,10 @@
         <p class="other"><b>${esc(format(ui.otherWay, { way: otherName }))}</b> ${esc(otherWords)}. ${esc(otherMeaning)}</p>
       </section>
       <section class="group">
-        <h4>${esc(ui.inLife)}</h4>
+        <h4>${esc(d.rev ? ui.inLifeReversed : ui.inLife)}</h4>
         <p><b>${esc(ui.love)}</b> ${esc(c.love)}</p>
         <p><b>${esc(ui.work)}</b> ${esc(c.work)}</p>
         <p><b>${esc(ui.self)}</b> ${esc(c.self)}</p>
-      </section>
-      <section class="group">
-        <h4>${esc(ui.inReading)}</h4>
-        <p><b>${esc(layout.look[i][0])}</b>${esc(layout.look[i][1])}</p>
-        <ul class="ways">${(d.rev ? c.rways : c.ways).map(w => `<li>${esc(capital(w))}.</li>`).join("")}</ul>
-        <p class="other">${esc(ui.noneOfThese)}</p>
-        <p class="ask">${esc(c.ask)}</p>
       </section>
       <button class="closer" data-look type="button">${esc(ui.lookCloser)}</button>`;
     reading.querySelector("[data-look]").addEventListener("click", look);

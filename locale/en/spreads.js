@@ -21,9 +21,9 @@ LOCALE.spreads = {
     places: ["Situation", "Obstacle", "Advice"],
     begin: "Think of a situation, and tap the deck to shuffle. Tap again when it feels right.",
     look: [
-      ["As the Situation,", " this could be the heart of the matter, or a side of it that is easy to overlook. Perhaps:"],
-      ["As the Obstacle,", " this could be something in the way, or a good thing that gets in the way. Perhaps:"],
-      ["As the Advice,", " this could be something to lean into, or something to watch out for. Perhaps:"]
+      ["As the Situation,", " this could be what it is really about, or a side of it that is easy to overlook. Perhaps:"],
+      ["As the Obstacle,", " this could be what stands in the way, even if it is something good. Perhaps:"],
+      ["As the Advice,", " this could be something to try, or something to be careful with. Perhaps:"]
     ],
     choose: ["Choose a card for the Situation.", "Choose a card for the Obstacle.", "Choose a card for the Advice."],
     chooseSwipe: ["Choose a card for the Situation and swipe it up.", "Choose a card for the Obstacle and swipe it up.", "Choose a card for the Advice and swipe it up."],
